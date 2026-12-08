@@ -4,7 +4,8 @@ from domain.constants import TREE_SITTER_SUPPORTED_EXTENSIONS
 from tree_sitter_language_pack import get_parser
 from domain.services import ICodeService
 from domain.entities import File
-import re
+import sys
+sys.setrecursionlimit(5000)
 
 
 class CodeService(ICodeService):
@@ -39,6 +40,12 @@ class CodeService(ICodeService):
 
         file.content = result.decode("utf-8")
         return file
+
+    def remove_empty_lines(self, code: str) -> str:
+        lines = code.splitlines()
+        non_empty_lines = [line for line in lines if line.strip()]
+        return "\n".join(non_empty_lines)
+
 
 
     def extract_code_units(self, file: File) -> list[str]:

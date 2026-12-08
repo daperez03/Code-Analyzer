@@ -8,7 +8,7 @@ class GoogleLLMRepository(ILLMRepository):
         self.client = genai.Client()
         self.logger = logging.getLogger(__name__)
 
-    def create_message(
+    async def create_message(
         self, 
         model: str,
         user_prompt: str, 

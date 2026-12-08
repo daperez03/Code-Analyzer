@@ -1,9 +1,11 @@
 from infrastructure.repositories import IEvaluatorRepository
 from infrastructure.repositories import ILLMRepository
 from infrastructure.parsers import MarkdownParser
+from domain.constants import EVALUATOR_CWES, EVALUATOR_TYPES, EVALUATOR_SEVERITIES
 from domain.entities import File, Weakness
 from domain.services import ICodeService
 import logging
+import json
 
 class EvaluatorRepository(IEvaluatorRepository):
 
@@ -12,6 +14,7 @@ class EvaluatorRepository(IEvaluatorRepository):
         model: str, 
         user_prompt: str, 
         system_prompt: str,
+        json_schema: str,
         parameters: dict, 
         llm_repository: ILLMRepository,
         code_service: ICodeService,
@@ -19,6 +22,7 @@ class EvaluatorRepository(IEvaluatorRepository):
         self.model: str = model
         self.user_prompt: str = user_prompt
         self.system_prompt: str = system_prompt
+        self.json_schema: str = json_schema
         self.parameters: dict = parameters
         self.llm_repository: ILLMRepository = llm_repository
         self.code_service: ICodeService = code_service
@@ -27,6 +31,12 @@ class EvaluatorRepository(IEvaluatorRepository):
         self.logger = logging.getLogger(__name__)
 
     def _build_weakness(self, weakness_dict: dict) -> Weakness:
+        if weakness_dict.get("type", "") not in EVALUATOR_TYPES: return None
+        if weakness_dict.get("weakness", "") not in EVALUATOR_CWES: return None
+        if not weakness_dict.get("description", ""): return None
+        if weakness_dict.get("severity", "") not in EVALUATOR_SEVERITIES: return None
+        if not weakness_dict.get("code", ""): return None
+        if not weakness_dict.get("justification", ""): return None
         weakness = Weakness(
             type=weakness_dict.get("type"),
             weakness=weakness_dict.get("weakness"),
@@ -44,35 +54,40 @@ class EvaluatorRepository(IEvaluatorRepository):
         return weakness
 
 
-    def _evaluate(self, path: str, code_unit: str) -> list[Weakness]:
+    async def _evaluate(self, path: str, code: str) -> list[Weakness]:
         weaknesses = []
+        code = self.code_service.remove_empty_lines(code)
         for _ in range(self.attempts):
             try:
-                user_prompt = self.user_prompt.format(code=code_unit)
-                response = self.llm_repository.create_message(
+                user_prompt = self.user_prompt.format(code=code)
+                response = await self.llm_repository.create_message(
                     model=self.model,
                     user_prompt=user_prompt,
                     system_prompt=self.system_prompt,
+                    json_schema=self.json_schema,
                     parameters=self.parameters,
                     )
-                weaknesses = self.markdown_parser.parse(response)
-                for weakness_dict in weaknesses:
+                weaknesses_dict = json.loads(response)["weaknesses"]
+                for weakness_dict in weaknesses_dict:
                     weakness = self._build_weakness(weakness_dict)
-                    weaknesses.append(weakness)
-                return weaknesses
+                    if weakness: weaknesses.append(weakness)
+                    else: self.logger.warning(f"The following vulnerability is incorrect: {weakness_dict}")
+                return weaknesses, response
             except Exception as e:
-                self.logger.error(f"Error evaluating file {path}: {e}")
-                self.logger.error("Trying to evaluate the file again...")
+                self.logger.exception(f"Error evaluating file {path}")
+                self.logger.info(f"Trying to evaluate the file {path} again...")
+
         raise Exception(f"Failed to evaluate file {path} after {self.attempts} attempts.")
 
-    def evaluate(self, file: File) -> File:
-        code_units = self.code_service.extract_code_units(file)
-        imports = "\n".join(self.code_service.extract_imports(file))
-        globals_ = "\n".join(self.code_service.extract_global_variables(file))
-        code_unit = f"{imports}\n{globals_}"
-        code_units.append(code_unit)
+    async def evaluate(self, file: File) -> tuple[File, str]:
+        # self.logger.info(f"Evaluating file {file.path}")
+        # units = self.code_service.extract_code_units(file)
+        # for index in range(0, len(units), 3):
+        #     unit_batch = "\n".join(units[index:index + 3])
+        #     weaknesses, response = await self._evaluate(file.path, unit_batch)
+        #     file.weaknesses.extend(weaknesses)
+        # return file, ""
         self.logger.info(f"Evaluating file {file.path}")
-        for code_unit in code_units:
-            weaknesses = self._evaluate(file.path, code_unit)
-            file.weaknesses.extend(weaknesses)
-        return file
+        weaknesses, response = await self._evaluate(file.path, file.content)
+        file.weaknesses.extend(weaknesses)
+        return file, response

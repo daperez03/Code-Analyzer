@@ -4,6 +4,6 @@ from abc import ABC, abstractmethod
 
 class IEvaluatorRepository(ABC):
     @abstractmethod
-    def evaluate(self, file: File) -> File:
+    async def evaluate(self, file: File) -> tuple[File, str]:
         raise NotImplementedError(
             "This method should be implemented in subclasses.")

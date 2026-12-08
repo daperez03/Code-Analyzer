@@ -51,4 +51,5 @@ TREE_SITTER_SUPPORTED_EXTENSIONS = {
     "cc": "cpp",
     "cxx": "cpp",
     "java": "java",
+    "cs": "csharp",
 }

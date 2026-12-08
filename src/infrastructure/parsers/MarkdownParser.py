@@ -70,7 +70,6 @@ class MarkdownParser:
         """Extract the source code from the Code subsection."""
 
         pattern = (
-            r"^###\s+Code\s*\n"
             r"\s*```[^\n]*\n"
             r"(.*?)"
             r"\n[ \t]*```"

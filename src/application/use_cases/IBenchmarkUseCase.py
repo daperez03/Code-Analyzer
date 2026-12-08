@@ -4,15 +4,16 @@ from typing import List
 class IBenchmarkUseCase(ABC):
 
     @abstractmethod
-    def execute(
+    async def execute(
         self, 
         id_prefix: str,
-        runs: int,
+        runs: range | int,
         dataset: str,
-        models: List[str],
-        user_prompts: List[str],
-        system_prompts: List[str],
-        parameters: List[dict],
+        model: str,
+        user_prompt: str,
+        system_prompt: str,
+        json_schema: str,
+        parameters: dict,
         save_path: str,
     ) -> dict:
         raise NotImplementedError(

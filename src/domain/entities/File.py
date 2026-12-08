@@ -10,15 +10,25 @@ class File(BaseModel):
     content: str
     weaknesses: List[Weakness] = []
 
-    def __init__(self, path: str, content: str):
-        extension = path.split(".")[-1].lower()
-        # if extension not in EVALUATOR_SUPPORTED_EXTENSIONS:
-        #     raise ValueError(f"Extension {extension} is not supported.")
+    def __init__(
+        self, 
+        path: str, 
+        content: str,
+        extension: str = None,
+        weaknesses: List[Weakness] = []):
+        if not extension:
+            extension = path.split(".")[-1].lower()
+            if extension not in EVALUATOR_SUPPORTED_EXTENSIONS:
+                extension = "py" if "#!/usr/bin/env python3" in content.splitlines()[0] else None
+        if extension not in EVALUATOR_SUPPORTED_EXTENSIONS:
+            raise ValueError(f"Extension {extension} is not supported.")
+
         super().__init__(
             path=path, 
             extension=extension, 
-            content=content)
-        
+            content=content,
+            weaknesses=weaknesses)
+
     def __eq__(self, other):
         if not isinstance(other, File):
             return NotImplemented

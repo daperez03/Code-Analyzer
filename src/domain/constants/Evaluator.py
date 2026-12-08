@@ -1,3 +1,6 @@
+from pathlib import Path
+import json
+
 EVALUATOR_TYPES = ["N/A", "Reliability", "Security", "Performance Efficiency", "Maintainability"]
 EVALUATOR_CWES = [
   "CWE-22", "CWE-23", "CWE-36", "CWE-77", "CWE-78", "CWE-79", "CWE-88",
@@ -23,16 +26,22 @@ EVALUATOR_CWES = [
 ]
 EVALUATOR_SEVERITIES = ["N/A", "Critical", "High", "Medium", "Low"]
 
-with open("resources/prompts/user_prompt.md", "r", encoding="utf-8") as file:
-  EVALUATOR_USER_PROMPT = file.read()
+ROOT_DIR = Path(__file__).resolve().parents[3]
 
-with open("resources/prompts/system_prompt.md", "r", encoding="utf-8") as file:
-  EVALUATOR_SYSTEM_PROMPT = file.read()
+with open(ROOT_DIR / "resources/prompts/user_prompt.md", "r", encoding="utf-8") as f:
+  EVALUATOR_USER_PROMPT = f.read()
+
+with open(ROOT_DIR / "resources/prompts/system_prompt.md", "r", encoding="utf-8") as f:
+  EVALUATOR_SYSTEM_PROMPT = f.read()
+
+with open(ROOT_DIR / "resources/prompts/json_schema.json", "r", encoding="utf-8") as f:
+  EVALUATOR_JSON_SCHEMA = json.load(f)
 
 EVALUATOR_SUPPORTED_EXTENSIONS = {
   "py": "python",
   "php": "php",
   "c": "c",
+  "cs": "cs",
   "h": "c",
   "cpp": "cpp",
   "hpp": "cpp",

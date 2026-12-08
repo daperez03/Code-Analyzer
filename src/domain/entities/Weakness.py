@@ -1,7 +1,9 @@
 from domain.constants import EVALUATOR_TYPES, EVALUATOR_CWES, EVALUATOR_SEVERITIES
 from pydantic import BaseModel
+import uuid
 
 class Weakness(BaseModel):
+    id: str
     type: str
     weakness: str
     description: str
@@ -10,21 +12,23 @@ class Weakness(BaseModel):
     justification: str
 
     def __init__(
-        self, 
+        self,
         type: str, 
         weakness: str, 
         description: str, 
         severity: str, 
         code: str, 
-        justification: str):
+        justification: str,
+        id: str = None):
+        
         selected_type = next((t for t in EVALUATOR_TYPES 
             if t.lower() in type.lower()), None)
         selected_severity = next((s for s in EVALUATOR_SEVERITIES
             if s.lower() in severity.lower()), None)
         if not selected_type:
             raise ValueError(f"Type {type} is not valid.")
-        # if weakness not in EVALUATOR_CWES:
-        #     raise ValueError(f"Weakness {weakness} is not valid.")
+        if weakness not in EVALUATOR_CWES:
+            raise ValueError(f"Weakness {weakness} is not valid.")
         if not selected_severity:
             raise ValueError(f"Severity {severity} is not valid.")
         if not code:
@@ -32,6 +36,7 @@ class Weakness(BaseModel):
         if not justification:
             raise ValueError("Justification cannot be empty.")
         super().__init__(
+            id=id or str(uuid.uuid4()),
             type=type, 
             weakness=weakness, 
             description=description, 

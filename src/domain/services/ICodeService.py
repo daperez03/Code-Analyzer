@@ -8,6 +8,10 @@ class ICodeService(ABC):
         pass
 
     @abstractmethod
+    def remove_empty_lines(self, code: str) -> str:
+        pass
+
+    @abstractmethod
     def extract_code_units(self, file: File) -> list[str]:
         pass
 

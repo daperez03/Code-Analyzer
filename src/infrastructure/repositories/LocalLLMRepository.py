@@ -33,17 +33,20 @@ class LocalLLMRepository(ILLMRepository):
         self.models[model] = (tokenizer, llm)
         return tokenizer, llm
 
-    def create_message(
+    async def create_message(
         self, 
         model: str,
         user_prompt: str, 
         system_prompt: str = None,
+        json_schema: dict = None,
         parameters: dict = {}) -> str:
         self.logger.info(f"Creating message with model {model}")
         self.logger.info(f"User prompt: \n{user_prompt}")
         if system_prompt:
             self.logger.info(f"System prompt: \n{system_prompt}")
         self.logger.info(f"Parameters: \n{parameters}")
+        if json_schema:
+            self.logger.info(f"JSON schema: \n{json_schema}")
 
         # Load the model and tokenizer
         tokenizer, llm = self._load_model(model)

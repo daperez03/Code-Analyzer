@@ -3,6 +3,6 @@ from abc import ABC, abstractmethod
 
 class IEvaluatorUseCase(ABC):
     @abstractmethod
-    def evaluate(self, file: File) -> File:
+    async def evaluate(self, file: File) -> File:
         raise NotImplementedError(
             "This method should be implemented in subclasses.")
