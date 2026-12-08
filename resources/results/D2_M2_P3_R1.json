@@ -1,0 +1,1173 @@
+{
+  "name": "2017-09-18-klocwork-test-suite",
+  "test_cases": [
+    {
+      "name": "1460-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1460-v1.0.0/src/memoryleak_009.c": [
+          {
+            "id": "bdbf0e6e-77ae-44da-96eb-5816a6404178",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "  char * x = malloc(10);\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1460-v1.0.0/src/memoryleak_009.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nchar * foo2()\n{\n  char * x = malloc(10);\n  char * y = x;\n  return x-y;\n}\n",
+          "weaknesses": [
+            {
+              "id": "419d3b3f-9984-4d6f-a1f6-c75046f164bc",
+              "type": "Reliability",
+              "weakness": "CWE-252",
+              "description": "The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.",
+              "severity": "Low",
+              "code": "char * x = malloc(10);",
+              "justification": "The result of malloc(10) is assigned directly to pointer x without verifying that the allocation succeeded. If malloc fails and returns NULL, the function proceeds to compute and return a pointer derived from NULL, silently propagating the failure instead of detecting it."
+            },
+            {
+              "id": "71c3ee85-8e8a-4613-a78f-85917497179c",
+              "type": "Reliability",
+              "weakness": "CWE-704",
+              "description": "The software does not correctly convert an object, resource, or structure from one type to a different type.",
+              "severity": "High",
+              "code": "return x-y;",
+              "justification": "The return statement uses the pointer subtraction 'x - y', which yields a value of type ptrdiff_t (an integer type), yet the function foo2() is declared to return char *. The integer difference is implicitly converted to a pointer type, producing an incorrect conversion between fundamentally incompatible types, so the caller receives a meaningless (essentially NULL) pointer."
+            },
+            {
+              "id": "c01b0d3b-46a9-4f63-8d1f-30b010538b6e",
+              "type": "Maintainability",
+              "weakness": "CWE-570",
+              "description": "The software contains an expression that will always evaluate to false.",
+              "severity": "Low",
+              "code": "char * y = x;",
+              "justification": "Because y is assigned directly from x ('char * y = x;'), the expression 'x - y' always evaluates to 0 regardless of the value returned by malloc. The expression can never produce a non-zero result, making the always-false value the constituent element of the return value."
+            },
+            {
+              "id": "271f88a8-c4a4-4f48-8fa7-0e60679615d5",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-404",
+              "description": "The program does not release or incorrectly releases a resource before it is made available for re-use.",
+              "severity": "Medium",
+              "code": "return x-y;",
+              "justification": "The memory resource allocated with malloc(10) is never released by the function. Instead of releasing or returning the resource itself, the function returns the meaningless value 'x-y', so the allocated resource is not correctly released or made available for re-use."
+            },
+            {
+              "id": "a11cd77f-09b2-441f-8ccc-8ddda31b40da",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-401",
+              "description": "The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.",
+              "severity": "Medium",
+              "code": "char * x = malloc(10);",
+              "justification": "The heap memory allocated by 'malloc(10)' is never freed. The pointer y provides no escape from the leak since 'x - y' is always 0, so no reference to the allocated block escapes the function. The memory allocated on each call is lost, slowly consuming remaining memory."
+            },
+            {
+              "id": "c2a9f56a-fcb9-435f-9db0-93d7d9323d60",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-772",
+              "description": "The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+              "severity": "Medium",
+              "code": "char * x = malloc(10);",
+              "justification": "The effective lifetime of the allocated buffer ends when foo2() returns, because the buffer is no longer accessible by any remaining reference ('return x-y' does not return the allocated pointer x). The resource is not released at that point, violating the requirement to release a resource after its effective lifetime has ended."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1460-v1.0.0/src/memoryleak_009.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-252\", \"type\": \"Reliability\", \"description\": \"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\", \"severity\": \"Low\", \"justification\": \"The result of malloc(10) is assigned directly to pointer x without verifying that the allocation succeeded. If malloc fails and returns NULL, the function proceeds to compute and return a pointer derived from NULL, silently propagating the failure instead of detecting it.\", \"code\": \"char * x = malloc(10);\" }, { \"weakness\": \"CWE-704\", \"type\": \"Reliability\", \"description\": \"The software does not correctly convert an object, resource, or structure from one type to a different type.\", \"severity\": \"High\", \"justification\": \"The return statement uses the pointer subtraction 'x - y', which yields a value of type ptrdiff_t (an integer type), yet the function foo2() is declared to return char *. The integer difference is implicitly converted to a pointer type, producing an incorrect conversion between fundamentally incompatible types, so the caller receives a meaningless (essentially NULL) pointer.\", \"code\": \"return x-y;\" }, { \"weakness\": \"CWE-570\", \"type\": \"Maintainability\", \"description\": \"The software contains an expression that will always evaluate to false.\", \"severity\": \"Low\", \"justification\": \"Because y is assigned directly from x ('char * y = x;'), the expression 'x - y' always evaluates to 0 regardless of the value returned by malloc. The expression can never produce a non-zero result, making the always-false value the constituent element of the return value.\", \"code\": \"char * y = x;\" }, { \"weakness\": \"CWE-404\", \"type\": \"Performance Efficiency\", \"description\": \"The program does not release or incorrectly releases a resource before it is made available for re-use.\", \"severity\": \"Medium\", \"justification\": \"The memory resource allocated with malloc(10) is never released by the function. Instead of releasing or returning the resource itself, the function returns the meaningless value 'x-y', so the allocated resource is not correctly released or made available for re-use.\", \"code\": \"return x-y;\" }, { \"weakness\": \"CWE-401\", \"type\": \"Performance Efficiency\", \"description\": \"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\", \"severity\": \"Medium\", \"justification\": \"The heap memory allocated by 'malloc(10)' is never freed. The pointer y provides no escape from the leak since 'x - y' is always 0, so no reference to the allocated block escapes the function. The memory allocated on each call is lost, slowly consuming remaining memory.\", \"code\": \"char * x = malloc(10);\" }, { \"weakness\": \"CWE-772\", \"type\": \"Performance Efficiency\", \"description\": \"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\", \"severity\": \"Medium\", \"justification\": \"The effective lifetime of the allocated buffer ends when foo2() returns, because the buffer is no longer accessible by any remaining reference ('return x-y' does not return the allocated pointer x). The resource is not released at that point, violating the requirement to release a resource after its effective lifetime has ended.\", \"code\": \"char * x = malloc(10);\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1481-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1481-v1.0.0/src/useafterfree_021.c": [
+          {
+            "id": "1a7734c7-ae9b-45df-bb0f-3289ba7022ca",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "    *x=1;\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1481-v1.0.0/src/useafterfree_021.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\n  main(){\n    char * x = malloc(1);\n    free(x);\n    *x=1;\n  }\n    ",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1481-v1.0.0/src/useafterfree_021.c": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-416: Use After Free\",\"type\":\"Security\",\"description\":\"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\"severity\":\"High\",\"justification\":\"The code allocates memory with malloc(1), releases it with free(x), and then writes to the freed pointer with *x=1. Writing to memory after it has been released is a textbook use-after-free: the pointer still holds the address of the deallocated block, and the subsequent store can corrupt heap management data or be exploited for arbitrary code execution. The evidence is the sequence free(x) immediately followed by the dereference *x=1 with no reallocation in between.\",\"code\":\"    free(x);\\n    *x=1;\"},{\"weakness\":\"CWE-825: Expired Pointer Dereference\",\"type\":\"Security\",\"description\":\"The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.\",\"severity\":\"High\",\"justification\":\"The pointer x is obtained from malloc and then invalidated by free(x). The statement *x=1 dereferences x after the memory it points to is no longer valid, which matches the definition of dereferencing a pointer to memory that was previously valid but has been released. This parent weakness is independently supported by the same code region encompassing the free and the subsequent dereference.\",\"code\":\"    free(x);\\n    *x=1;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1458-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1458-v1.0.0/src/memoryleak_002.c": [
+          {
+            "id": "9f88a3d2-a2f3-45c1-876d-3859df27e279",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "  delete res;\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1458-v1.0.0/src/memoryleak_002.c",
+          "extension": "c",
+          "content": "   \n                                                 \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid foo2()\n{\n  C* res;\n\n  res = new C();\n  delete res;\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1458-v1.0.0/src/memoryleak_002.c": [
+          "{\"weaknesses\":[]}"
+        ]
+      }
+    },
+    {
+      "name": "1470-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1470-v1.0.0/src/uninit_018.c": [
+          {
+            "id": "a4ab2698-b737-4348-b929-d0f6a211772e",
+            "type": "N/A",
+            "weakness": "CWE-457",
+            "description": "Use of Uninitialized Variable.",
+            "severity": "N/A",
+            "code": "  arr[i]=1;\n",
+            "justification": "Use of Uninitialized Variable."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1470-v1.0.0/src/uninit_018.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\nint arr[5];\n\nint main(){\n  int i;\n  arr[i]=1;\n}\n",
+          "weaknesses": [
+            {
+              "id": "d64935c3-7531-4a6e-b54c-eedbddb14ff1",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "High",
+              "code": "int i;\n  arr[i]=1;",
+              "justification": "The variable `i` is declared inside `main()` without any initialization, and it is immediately used as an array index in the assignment `arr[i]=1`. Since `i` holds an indeterminate value, the write can target an arbitrary memory location relative to `arr`, producing unpredictable or unintended results such as memory corruption or undefined behavior."
+            },
+            {
+              "id": "3c622f36-8eaa-46b0-bf4a-5ba5b283d903",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "Medium",
+              "code": "int i;",
+              "justification": "The code declares the local variable `i` but never assigns it a value before it is used. Because `i` is a critical variable used to index the array `arr`, the omission of initialization causes the execution environment to use an unexpected, indeterminate value."
+            },
+            {
+              "id": "b963c868-05ea-4f6f-a8b4-ea66a86a93ff",
+              "type": "Reliability",
+              "weakness": "CWE-665",
+              "description": "The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.",
+              "severity": "Medium",
+              "code": "int i;\n  arr[i]=1;",
+              "justification": "The variable `i` is left uninitialized at declaration and the code performs no initialization before accessing the array with it. This leaves the index (`arr[i]`) in an unexpected, indeterminate state at the moment it is accessed, matching the definition of improper initialization of a resource before it is used."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1470-v1.0.0/src/uninit_018.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-457\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"High\",\n      \"justification\": \"The variable `i` is declared inside `main()` without any initialization, and it is immediately used as an array index in the assignment `arr[i]=1`. Since `i` holds an indeterminate value, the write can target an arbitrary memory location relative to `arr`, producing unpredictable or unintended results such as memory corruption or undefined behavior.\",\n      \"code\": \"int i;\\n  arr[i]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-456\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The code declares the local variable `i` but never assigns it a value before it is used. Because `i` is a critical variable used to index the array `arr`, the omission of initialization causes the execution environment to use an unexpected, indeterminate value.\",\n      \"code\": \"int i;\"\n    },\n    {\n      \"weakness\": \"CWE-665\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The variable `i` is left uninitialized at declaration and the code performs no initialization before accessing the array with it. This leaves the index (`arr[i]`) in an unexpected, indeterminate state at the moment it is accessed, matching the definition of improper initialization of a resource before it is used.\",\n      \"code\": \"int i;\\n  arr[i]=1;\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1462-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1462-v1.0.0/src/memoryleak_028.c": [
+          {
+            "id": "acf2cc4b-08e2-42a8-80fe-c74fb1a18031",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "    p = malloc(10);\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1462-v1.0.0/src/memoryleak_028.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid bar(int a){\n  char * p = 0;\n  if (a) {\n    p = malloc(10);\n  }\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1462-v1.0.0/src/memoryleak_028.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-401: Improper Release of Memory Before Removing Last Reference ('Memory Leak')\", \"type\": \"Reliability\", \"description\": \"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\", \"severity\": \"High\", \"justification\": \"The function conditionally allocates memory with malloc(10) and assigns it to pointer p, but the function ends without ever calling free(p) on any execution path. On the path where a is non-zero, the allocated heap memory is never released before the function returns, so the reference to it is lost and the memory is leaked.\", \"code\": \"p = malloc(10);\" }, { \"weakness\": \"CWE-772: Missing Release of Resource after Effective Lifetime\", \"type\": \"Reliability\", \"description\": \"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\", \"severity\": \"Medium\", \"justification\": \"The allocated heap buffer obtained via malloc(10) has its effective lifetime end when the function returns, yet no release operation (free) exists anywhere in the function body. The buffer's lifetime is terminated only by the function exit, and the resource is never returned to the system.\", \"code\": \"p = malloc(10);\" }, { \"weakness\": \"CWE-252: Unchecked Return Value\", \"type\": \"Reliability\", \"description\": \"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\", \"severity\": \"Medium\", \"justification\": \"The return value of malloc(10) is assigned directly to p without any check for NULL, which is malloc's standard failure indication. The software has no code that detects the allocation-failure state, so unexpected conditions (allocation failure) cannot be detected or handled.\", \"code\": \"p = malloc(10);\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "2150-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\2150-v1.0.0/src/memoryleak_058.c": [
+          {
+            "id": "f0c73e44-c752-47cc-854b-8fb93191107b",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "        pint=new int[MAX];\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\2150-v1.0.0/src/memoryleak_058.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid test_function()\n{\n        const int MAX = 10;\n        int* pint;\n        pint=new int[MAX];\n}\n",
+          "weaknesses": [
+            {
+              "id": "395382de-0115-4406-a126-1def3e0a15ad",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-401",
+              "description": "The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.",
+              "severity": "Low",
+              "code": "pint=new int[MAX];",
+              "justification": "The function dynamically allocates an array of 10 integers on the heap using `new` and stores the only reference to it in the local pointer `pint`. The function body contains no `delete` or `delete[]` statement, and `pint` is a local variable that goes out of scope when the function returns. The allocated memory therefore becomes unreachable without ever being freed, constituting a memory leak on every invocation of the function."
+            },
+            {
+              "id": "48fb0f04-e422-4243-b210-75df957ade61",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-772",
+              "description": "The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+              "severity": "Low",
+              "code": "pint=new int[MAX];",
+              "justification": "The heap allocation `new int[MAX]` creates a resource whose effective lifetime ends when the function completes, since the pointer `pint` — the sole reference to the allocation — is a local variable that ceases to exist at function exit. No release operation (`delete[]`) is ever performed on the allocated memory, so the resource is never returned after its useful lifetime, satisfying the definition of this weakness in the same code region as the allocation."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\2150-v1.0.0/src/memoryleak_058.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-401\", \"type\": \"Performance Efficiency\", \"description\": \"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\", \"severity\": \"Low\", \"justification\": \"The function dynamically allocates an array of 10 integers on the heap using `new` and stores the only reference to it in the local pointer `pint`. The function body contains no `delete` or `delete[]` statement, and `pint` is a local variable that goes out of scope when the function returns. The allocated memory therefore becomes unreachable without ever being freed, constituting a memory leak on every invocation of the function.\", \"code\": \"pint=new int[MAX];\" }, { \"weakness\": \"CWE-772\", \"type\": \"Performance Efficiency\", \"description\": \"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\", \"severity\": \"Low\", \"justification\": \"The heap allocation `new int[MAX]` creates a resource whose effective lifetime ends when the function completes, since the pointer `pint` — the sole reference to the allocation — is a local variable that ceases to exist at function exit. No release operation (`delete[]`) is ever performed on the allocated memory, so the resource is never returned after its useful lifetime, satisfying the definition of this weakness in the same code region as the allocation.\", \"code\": \"pint=new int[MAX];\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1478-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1478-v1.0.0/src/useafterfree_018.c": [
+          {
+            "id": "3691b84b-060c-47ad-85e0-c6e1c3c55b91",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "    bad(x);\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1478-v1.0.0/src/useafterfree_018.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\n  main(){\n    char * x = malloc(4);\n    free(x);\n    bad(x);\n  }\n    ",
+          "weaknesses": [
+            {
+              "id": "fb281735-3133-430a-81fb-fad906dae06c",
+              "type": "Reliability",
+              "weakness": "CWE-416",
+              "description": "Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.",
+              "severity": "High",
+              "code": "```c\n free(x);\n bad(x);\n```",
+              "justification": "The pointer x is allocated, then explicitly released with free(x), and is subsequently passed to the function bad(x) after the memory has been freed. Any access to that pointer by the callee constitutes use after free, leading to undefined behavior such as crashes or corruption."
+            },
+            {
+              "id": "a82aec6b-41b4-44cd-911a-8988692c490b",
+              "type": "Reliability",
+              "weakness": "CWE-672",
+              "description": "The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.",
+              "severity": "High",
+              "code": "```c\n free(x);\n bad(x);\n```",
+              "justification": "The dynamically allocated memory resource represented by x is released via free(x), but the code immediately continues to operate on that same resource by passing the dangling pointer bad(x) after the release has occurred, which is an operation on a resource after expiration or release."
+            },
+            {
+              "id": "ec4d05ec-cf17-473e-8e44-444e4dbb8473",
+              "type": "Reliability",
+              "weakness": "CWE-252",
+              "description": "The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.",
+              "severity": "Medium",
+              "code": "```c\n char * x = malloc(4);\n```",
+              "justification": "The result of the malloc(4) allocation is assigned to x without any validation that the allocation succeeded. If malloc fails it returns NULL, and the code proceeds to free and use x without ever detecting that unexpected failure state, preventing the program from reacting to the error condition."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1478-v1.0.0/src/useafterfree_018.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-416\", \"type\": \"Reliability\", \"description\": \"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\", \"severity\": \"High\", \"justification\": \"The pointer x is allocated, then explicitly released with free(x), and is subsequently passed to the function bad(x) after the memory has been freed. Any access to that pointer by the callee constitutes use after free, leading to undefined behavior such as crashes or corruption.\", \"code\": \"```c\\n free(x);\\n bad(x);\\n```\" }, { \"weakness\": \"CWE-672\", \"type\": \"Reliability\", \"description\": \"The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.\", \"severity\": \"High\", \"justification\": \"The dynamically allocated memory resource represented by x is released via free(x), but the code immediately continues to operate on that same resource by passing the dangling pointer bad(x) after the release has occurred, which is an operation on a resource after expiration or release.\", \"code\": \"```c\\n free(x);\\n bad(x);\\n```\" }, { \"weakness\": \"CWE-252\", \"type\": \"Reliability\", \"description\": \"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\", \"severity\": \"Medium\", \"justification\": \"The result of the malloc(4) allocation is assigned to x without any validation that the allocation succeeded. If malloc fails it returns NULL, and the code proceeds to free and use x without ever detecting that unexpected failure state, preventing the program from reacting to the error condition.\", \"code\": \"```c\\n char * x = malloc(4);\\n```\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1466-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1466-v1.0.0/src/uninit_006.c": [
+          {
+            "id": "db0a038a-e251-4ad6-bcbe-5ea80a9aec46",
+            "type": "N/A",
+            "weakness": "CWE-457",
+            "description": "Use of Uninitialized Variable.",
+            "severity": "N/A",
+            "code": "  return  i?0:1;\n",
+            "justification": "Use of Uninitialized Variable."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1466-v1.0.0/src/uninit_006.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nint main(){\n  int i;\n  return  i?0:1;\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1466-v1.0.0/src/uninit_006.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-456: Missing Initialization of a Variable\", \"type\": \"Reliability\", \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\", \"severity\": \"Medium\", \"justification\": \"The variable `i` is declared as a local (stack) variable and is never initialized before being used. Since it is an automatic variable, its value is indeterminate when the function executes, which can cause the program to take unpredictable branches on each run. The declaration line quoted below demonstrates the omission of an initializer.\", \"code\": \"  int i;\" }, { \"weakness\": \"CWE-457: Use of Uninitialized Variable\", \"type\": \"Reliability\", \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\", \"severity\": \"Medium\", \"justification\": \"The uninitialized variable `i` is read in the conditional expression `i?0:1`. The result of the ternary expression depends on an indeterminate stack value, so the function's return value (0 or 1) is unpredictable and unintended, violating the reliability of the code.\", \"code\": \"  return  i?0:1;\" }, { \"weakness\": \"CWE-908: Use of Uninitialized Resource\", \"type\": \"Reliability\", \"description\": \"The software uses a resource that has not been properly initialized.\", \"severity\": \"Medium\", \"justification\": \"The general parent weakness applies here: the code consumes the value of `i` in the conditional expression without that resource (the automatic variable) having been properly initialized. The identical code region read described CWE-457 also demonstrates this broader use of an uninitialized resource.\", \"code\": \"  return  i?0:1;\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1474-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1474-v1.0.0/src/useafterfree_014.c": [
+          {
+            "id": "65bc888b-edeb-478e-9981-73830c9dcd2e",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "      return *x;\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1474-v1.0.0/src/useafterfree_014.c",
+          "extension": "c",
+          "content": "  \n                                                 \n                                                                                \n                                                                               \n                                                                          \n                                                                               \n                                                                                    \n                                                                                      \n                                   \n                                                                                 \n                                                                                               \n                                                               \n                                                                                   \n                                                                                 \n\n                                                                                 \n                                                                        \n                                                                                       \n                                                                                          \n                                                   \n                                                                               \n                                                                                        \n                                                                                     \n                                                                              \n                                                                             \n  \n\n\n    main(){\n      char * x = malloc(4);\n      free(x);\n      return *x;\n    }\ngcc\n",
+          "weaknesses": [
+            {
+              "id": "d25e7c90-d9ba-40ed-9832-4f35e0a3c35c",
+              "type": "Reliability",
+              "weakness": "CWE-416",
+              "description": "Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.",
+              "severity": "High",
+              "code": "      free(x);\n      return *x;",
+              "justification": "The code allocates memory with malloc, releases it with free(x), and then immediately dereferences the same pointer in `return *x;`. The read of *x occurs after the memory has been freed, which is a direct use-after-free: the pointed-to memory is no longer valid, so the program reads indeterminate contents and may crash or behave unpredictably."
+            },
+            {
+              "id": "3e718712-e3e0-4bab-aa68-e138085f016d",
+              "type": "Reliability",
+              "weakness": "CWE-825",
+              "description": "The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.",
+              "severity": "High",
+              "code": "      return *x;",
+              "justification": "The pointer x is initialized to valid heap memory by malloc, then that memory is released with free(x), making x an expired pointer. The subsequent statement `return *x;` dereferences this expired pointer, reading from memory that was previously valid but is no longer valid."
+            },
+            {
+              "id": "a6804ca7-f781-43fa-9abe-01e2bc6bc331",
+              "type": "Reliability",
+              "weakness": "CWE-672",
+              "description": "The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.",
+              "severity": "Medium",
+              "code": "      free(x);\n      return *x;",
+              "justification": "The heap resource allocated by malloc(4) is explicitly released via free(x). Immediately afterward, the code performs an operation (a dereference/READ) on that resource in `return *x;`, accessing memory after it has been released. This matches the definition of operating on a resource after its release."
+            },
+            {
+              "id": "f2979cd5-095e-41b7-8634-ee1b0897a2ac",
+              "type": "Reliability",
+              "weakness": "CWE-758",
+              "description": "The software uses an API function, data structure, or other entity in a way that relies on properties that are not always guaranteed to hold for that entity.",
+              "severity": "Low",
+              "code": "    main(){",
+              "justification": "The function is declared as `main(){` with no explicit return type and no void parameter list. This relies on the legacy implicit-int rule for the return type of main and on an unspecified parameter list, properties that are not guaranteed under current C standards and whose behavior is compiler/implementation dependent, so the code relies on behavior that is not always guaranteed to hold."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1474-v1.0.0/src/useafterfree_014.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-416\",\n      \"type\": \"Reliability\",\n      \"description\": \"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\n      \"severity\": \"High\",\n      \"justification\": \"The code allocates memory with malloc, releases it with free(x), and then immediately dereferences the same pointer in `return *x;`. The read of *x occurs after the memory has been freed, which is a direct use-after-free: the pointed-to memory is no longer valid, so the program reads indeterminate contents and may crash or behave unpredictably.\",\n      \"code\": \"      free(x);\\n      return *x;\"\n    },\n    {\n      \"weakness\": \"CWE-825\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer x is initialized to valid heap memory by malloc, then that memory is released with free(x), making x an expired pointer. The subsequent statement `return *x;` dereferences this expired pointer, reading from memory that was previously valid but is no longer valid.\",\n      \"code\": \"      return *x;\"\n    },\n    {\n      \"weakness\": \"CWE-672\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The heap resource allocated by malloc(4) is explicitly released via free(x). Immediately afterward, the code performs an operation (a dereference/READ) on that resource in `return *x;`, accessing memory after it has been released. This matches the definition of operating on a resource after its release.\",\n      \"code\": \"      free(x);\\n      return *x;\"\n    },\n    {\n      \"weakness\": \"CWE-758\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses an API function, data structure, or other entity in a way that relies on properties that are not always guaranteed to hold for that entity.\",\n      \"severity\": \"Low\",\n      \"justification\": \"The function is declared as `main(){` with no explicit return type and no void parameter list. This relies on the legacy implicit-int rule for the return type of main and on an unspecified parameter list, properties that are not guaranteed under current C standards and whose behavior is compiler/implementation dependent, so the code relies on behavior that is not always guaranteed to hold.\",\n      \"code\": \"    main(){\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1450-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1450-v1.0.0/src/ipar_008.c": [
+          {
+            "id": "7d66d145-c6fc-4e08-a2ce-d02849a3b263",
+            "type": "N/A",
+            "weakness": "CWE-562",
+            "description": "Return of Stack Variable Address.",
+            "severity": "N/A",
+            "code": "\tpint = pint - sizeof(a);\n",
+            "justification": "Return of Stack Variable Address."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1450-v1.0.0/src/ipar_008.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid foo(void)\n{\n\tint a;\n\tint *pint = &a;\n\tpint = pint - sizeof(a);\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1450-v1.0.0/src/ipar_008.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-786: Access of Memory Location Before Start of Buffer\", \"type\": \"Reliability\", \"description\": \"The software reads or writes to a buffer using an index or pointer that references a memory location prior to the beginning of the buffer. This typically occurs when a pointer or its index is decremented to a position before the buffer, when pointer arithmetic results in a position before the beginning of the valid memory location, or when a negative index is used.\", \"severity\": \"High\", \"justification\": \"The pointer `pint` is assigned the address of the stack variable `a` via `int *pint = &a;`, and is then decremented with `pint = pint - sizeof(a);`. In C, pointer subtraction scales by the pointed-to type (int, typically 4 bytes), so this moves the pointer back 4 elements (16 bytes), placing it before the memory location whose address was taken. The pointer arithmetic results in a position before the beginning of the valid memory location for the object it originally referenced.\", \"code\": \"int *pint = &a;\\npint = pint - sizeof(a);\" }, { \"weakness\": \"CWE-823: Use of Out-of-range Pointer Offset\", \"type\": \"Reliability\", \"description\": \"The program performs pointer arithmetic on a valid pointer, but it uses an offset that can point outside of the intended range of valid memory locations for the resulting pointer.\", \"severity\": \"High\", \"justification\": \"The statement `pint = pint - sizeof(a);` performs pointer arithmetic on the valid pointer `pint` (which points to the local variable `a`) using an offset that, due to type scaling, moves the pointer outside of the intended range of valid memory locations — before the start of the locality of the referenced object. In addition, `sizeof(a)` is wrong for pointer arithmetic intent, as it does not account for the automatic element scaling.\", \"code\": \"int *pint = &a;\\npint = pint - sizeof(a);\" }, { \"weakness\": \"CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer\", \"type\": \"Security\", \"description\": \"The software performs operations on a memory buffer, but it can read from or write to a memory location that is outside of the intended boundary of the buffer.\", \"severity\": \"High\", \"justification\": \"The software performs an operation (pointer arithmetic) that produces a memory reference outside of the intended boundary: starting from the address of the buffer-like local object `a` obtained with `int *pint = &a;`, the operation `pint = pint - sizeof(a);` moves the pointer to a location outside the bounds of the referenced memory region, leaving a pointer that would access memory beyond the intended buffer boundary.\", \"code\": \"int *pint = &a;\\npint = pint - sizeof(a);\" }, { \"weakness\": \"CWE-456: Missing Initialization of a Variable\", \"type\": \"Reliability\", \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\", \"severity\": \"Medium\", \"justification\": \"The local variable `a` is declared with `int a;` but is never initialized before its address is taken and used in pointer operations. Its value is never assigned, leaving the variable with an indeterminate (unexpected) value from the stack, which could produce unpredictable behavior if its value were later relied upon.\", \"code\": \"int a;\\nint *pint = &a;\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1476-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1476-v1.0.0/src/useafterfree_014.c": [
+          {
+            "id": "92c17078-e5a5-4ee1-b1cc-644d86935f52",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "      return *x;\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1476-v1.0.0/src/useafterfree_014.c",
+          "extension": "c",
+          "content": "  \n                                                 \n                                                                                \n                                                                               \n                                                                          \n                                                                               \n                                                                                    \n                                                                                      \n                                   \n                                                                                 \n                                                                                               \n                                                               \n                                                                                   \n                                                                                 \n\n                                                                                 \n                                                                        \n                                                                                       \n                                                                                          \n                                                   \n                                                                               \n                                                                                        \n                                                                                     \n                                                                              \n                                                                             \n  \n\n\n    main(){\n      char * x = malloc(4);\n      free(x);\n      return *x;\n    }\ngcc\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1476-v1.0.0/src/useafterfree_014.c": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-416: Use After Free\",\"type\":\"Security\",\"description\":\"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\"severity\":\"High\",\"justification\":\"The heap buffer allocated to x is released with free(x), but the subsequent return statement dereferences x and reads its contents. This is a direct use-after-free: the memory pointed to by x is accessed after ownership has been released, leading to undefined behavior such as reading stale, reallocated, or attacker-influenced data.\",\"code\":\"free(x);\\nreturn *x;\"},{\"weakness\":\"CWE-252: Unchecked Return Value\",\"type\":\"Reliability\",\"description\":\"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\",\"severity\":\"Medium\",\"justification\":\"The value returned by malloc(4) is assigned to x without any check for a NULL result indicating allocation failure. The code proceeds to use (free and dereference) x regardless of the allocation outcome, so an unexpected failure state goes undetected.\",\"code\":\"char * x = malloc(4);\"},{\"weakness\":\"CWE-476: NULL Pointer Dereference\",\"type\":\"Reliability\",\"description\":\"A NULL pointer dereference occurs when the application dereferences a pointer that it expects to be valid, but is NULL, typically causing a crash or exit.\",\"severity\":\"High\",\"justification\":\"Because the result of malloc(4) is never validated, if the allocation fails x will be NULL. free(NULL) is harmless, but the subsequent return *x dereferences the NULL pointer, which will crash the program. The dereference of x without any preceding validity check is the concrete evidence of this weakness.\",\"code\":\"return *x;\"},{\"weakness\":\"CWE-758: Reliance on Undefined, Unspecified, or Implementation-Defined Behavior\",\"type\":\"Reliability\",\"description\":\"The software uses an API function, data structure, or other entity in a way that relies on properties that are not always guaranteed to hold for that entity.\",\"severity\":\"Low\",\"justification\":\"The function is defined as main() with no declared return type, relying on the implicit int rule which is not guaranteed by the language standard and is rejected or handled differently by many modern compilers. The code additionally returns *x, a value read from freed memory that may hold a nondeterministic value returned from main, relying on behavior that is not defined for the entity being accessed.\",\"code\":\"main(){\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1468-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1468-v1.0.0/src/uninit_014.c": [
+          {
+            "id": "4496d025-9571-4a14-bce2-35926a593792",
+            "type": "N/A",
+            "weakness": "CWE-457",
+            "description": "Use of Uninitialized Variable.",
+            "severity": "N/A",
+            "code": "  arr[i++]=1;\n",
+            "justification": "Use of Uninitialized Variable."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1468-v1.0.0/src/uninit_014.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\nint arr[5];\nint main(){\n  int i;\n  arr[i++]=1;\n}\n",
+          "weaknesses": [
+            {
+              "id": "7392d62c-8c98-4347-9e49-5b0aa3874361",
+              "type": "Reliability",
+              "weakness": "CWE-665",
+              "description": "Improper Initialization — The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.",
+              "severity": "High",
+              "code": "int i;\n  arr[i++]=1;",
+              "justification": "The local variable 'i' is declared but never initialized before it is used as the array index in 'arr[i++]=1;'. This leaves the variable in an unpredictable state at the time it is accessed, violating the improper initialization weakness. The usage statement is provided as evidence of the access that follows the missing initialization."
+            },
+            {
+              "id": "13e34b79-67e6-4b3c-942a-f8ca777daac0",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "Missing Initialization of a Variable — The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "High",
+              "code": "int i;",
+              "justification": "The variable 'i' is a critical variable because it is used to compute the index into the global array 'arr', yet it is never assigned an initial value. Its uninitialized value causes the execution environment to use an unexpected value as the write index, directly matching the weakness definition. The declaration line itself demonstrates the omission (no initializer is present)."
+            },
+            {
+              "id": "d355b13d-3f35-4bf9-b64d-1d86a8966ef3",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "Use of uninitialized variable — The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "Critical",
+              "code": "arr[i++]=1;",
+              "justification": "The statement 'arr[i++]=1;' reads and uses the value of 'i', which was declared without any initialization. Using an uninitialized variable as an array index leads to unpredictable and unintended behavior, exactly matching CWE-457. This is the concrete use site of the uninitialized variable."
+            },
+            {
+              "id": "f3b09702-365e-45cd-9b69-7ed917704e7b",
+              "type": "Security",
+              "weakness": "CWE-787",
+              "description": "Out-of-bounds Write — The software writes data past the end, or before the beginning, of the intended buffer. The software may modify an index or perform pointer arithmetic that references a memory location that is outside of the boundaries of the buffer.",
+              "severity": "Critical",
+              "code": "arr[i++]=1;",
+              "justification": "The write 'arr[i++]=1;' stores a value into the 5-element array 'arr' using the index 'i++', where 'i' is an uninitialized (and therefore unvalidated) value. Because the index is not constrained to [0,4], the write can land past the end of (or before the start of) the intended buffer 'arr', writing to memory outside its boundaries as described by the weakness."
+            },
+            {
+              "id": "216fdc88-7c89-4673-ab7e-e7d1289106c9",
+              "type": "Security",
+              "weakness": "CWE-119",
+              "description": "Improper Restriction of Operations within the Bounds of a Memory Buffer — The software performs operations on a memory buffer, but it can read from or write to a memory location that is outside of the intended boundary of the buffer.",
+              "severity": "Critical",
+              "code": "int arr[5];\n  arr[i++]=1;",
+              "justification": "The operation 'arr[i++]=1;' performs a write on the memory buffer 'arr' (declared as 'int arr[5];') using an index derived from an uninitialized variable. The buffer operation is not restricted to the intended boundary of the 5-element array, allowing access outside the buffer bounds, which is the parent weakness of the out-of-bounds write."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1468-v1.0.0/src/uninit_014.c": [
+          "{  \"weaknesses\": [    {      \"weakness\": \"CWE-665\",      \"type\": \"Reliability\",      \"description\": \"Improper Initialization — The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.\",      \"severity\": \"High\",      \"justification\": \"The local variable 'i' is declared but never initialized before it is used as the array index in 'arr[i++]=1;'. This leaves the variable in an unpredictable state at the time it is accessed, violating the improper initialization weakness. The usage statement is provided as evidence of the access that follows the missing initialization.\",      \"code\": \"int i;\\n  arr[i++]=1;\"    },    {      \"weakness\": \"CWE-456\",      \"type\": \"Reliability\",      \"description\": \"Missing Initialization of a Variable — The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",      \"severity\": \"High\",      \"justification\": \"The variable 'i' is a critical variable because it is used to compute the index into the global array 'arr', yet it is never assigned an initial value. Its uninitialized value causes the execution environment to use an unexpected value as the write index, directly matching the weakness definition. The declaration line itself demonstrates the omission (no initializer is present).\",      \"code\": \"int i;\"    },    {      \"weakness\": \"CWE-457\",      \"type\": \"Reliability\",      \"description\": \"Use of uninitialized variable — The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",      \"severity\": \"Critical\",      \"justification\": \"The statement 'arr[i++]=1;' reads and uses the value of 'i', which was declared without any initialization. Using an uninitialized variable as an array index leads to unpredictable and unintended behavior, exactly matching CWE-457. This is the concrete use site of the uninitialized variable.\",      \"code\": \"arr[i++]=1;\"    },    {      \"weakness\": \"CWE-787\",      \"type\": \"Security\",      \"description\": \"Out-of-bounds Write — The software writes data past the end, or before the beginning, of the intended buffer. The software may modify an index or perform pointer arithmetic that references a memory location that is outside of the boundaries of the buffer.\",      \"severity\": \"Critical\",      \"justification\": \"The write 'arr[i++]=1;' stores a value into the 5-element array 'arr' using the index 'i++', where 'i' is an uninitialized (and therefore unvalidated) value. Because the index is not constrained to [0,4], the write can land past the end of (or before the start of) the intended buffer 'arr', writing to memory outside its boundaries as described by the weakness.\",      \"code\": \"arr[i++]=1;\"    },    {      \"weakness\": \"CWE-119\",      \"type\": \"Security\",      \"description\": \"Improper Restriction of Operations within the Bounds of a Memory Buffer — The software performs operations on a memory buffer, but it can read from or write to a memory location that is outside of the intended boundary of the buffer.\",      \"severity\": \"Critical\",      \"justification\": \"The operation 'arr[i++]=1;' performs a write on the memory buffer 'arr' (declared as 'int arr[5];') using an index derived from an uninitialized variable. The buffer operation is not restricted to the intended boundary of the 5-element array, allowing access outside the buffer bounds, which is the parent weakness of the out-of-bounds write.\" ,      \"code\": \"int arr[5];\\n  arr[i++]=1;\"    }  ]}"
+        ]
+      }
+    },
+    {
+      "name": "1464-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1464-v1.0.0/src/memoryleak_061.c": [
+          {
+            "id": "8ef69cb8-8154-4439-ae46-1a36b419eff2",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "  char *p = malloc(1);\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1464-v1.0.0/src/memoryleak_061.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nint f(flag){\n  char *p = malloc(1);\n  if (flag) return 1;\n\t\t  return 0;\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1464-v1.0.0/src/memoryleak_061.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-401: Improper Release of Memory Before Removing Last Reference ('Memory Leak')\", \"type\": \"Performance Efficiency\", \"description\": \"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\", \"severity\": \"Medium\", \"justification\": \"The function allocates memory with malloc(1) but contains no corresponding free() on any execution path. Both return statements exit the function without releasing the allocated buffer, so every invocation of this function leaks the allocated memory. Repeated calls would progressively consume available memory.\", \"code\": \"char *p = malloc(1);\" }, { \"weakness\": \"CWE-252: Unchecked Return Value\", \"type\": \"Reliability\", \"description\": \"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\", \"severity\": \"Low\", \"justification\": \"The return value of malloc() is never checked. malloc() can return NULL when allocation fails, and no validation of this result is performed anywhere in the function, so an allocation failure would go undetected.\", \"code\": \"char *p = malloc(1);\" }, { \"weakness\": \"CWE-561: Dead code\", \"type\": \"Maintainability\", \"description\": \"The software contains dead code that can never be executed. (Thresholds are set at 5% logically dead code or 0% for code that is structurally dead. Code that exists in the source but not in the object does not count.)\", \"severity\": \"Low\", \"justification\": \"The variable p is allocated and assigned, but it is never read, used, or dereferenced anywhere in the function. The statement that assigns to p is logically dead code with no effect on the function's outcome, which in practice leads to doing useless work such as an unnecessary memory allocation.\", \"code\": \"char *p = malloc(1);\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "149217-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\149217-v1.0.0/src/badfree_013.c": [
+          {
+            "id": "2e27cacd-ad1e-49cd-95f9-e43103c1df87",
+            "type": "N/A",
+            "weakness": "CWE-415",
+            "description": "Double Free.",
+            "severity": "N/A",
+            "code": "  free (p);\n",
+            "justification": "Double Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\149217-v1.0.0/src/badfree_013.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid  main (char * p) { \n  free (p);\n  free (p);\n} \n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\149217-v1.0.0/src/badfree_013.c": [
+          "{\"weaknesses\": [{\"weakness\": \"CWE-415: Double Free\",\"type\": \"Security\",\"description\": \"The product calls free() twice on the same memory address, potentially leading to modification of unexpected memory locations.\",\"severity\": \"Critical\",\"justification\": \"The function 'main' receives a pointer 'p' and invokes free(p) once, then immediately invokes free(p) again on the exact same pointer without any intermediate reassignment or nulling of the pointer. The second free operation operates on memory that has already been deallocated by the first free call, which is a textbook double free condition. A double free can corrupt heap metadata and allow an attacker to modify unexpected memory locations, making this a critical security and stability weakness founded directly on the two consecutive free(p) statements visible in the code.\",\"code\": \"  free (p);\\n  free (p);\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1461-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1461-v1.0.0/src/memoryleak_020.c": [
+          {
+            "id": "ebd65fb6-d901-4cc2-adfa-10138d6f86d3",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "  char *p = (char*)a();\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1461-v1.0.0/src/memoryleak_020.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid * a()\n{\n  return malloc(20);\n}\nvoid bar()\n{\n  char *p = (char*)a();\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1461-v1.0.0/src/memoryleak_020.c": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE - 401 : Improper Release of Memory Before Removing Last Reference ('Memory Leak')\",\"type\":\"Performance Efficiency\",\"description\":\"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\",\"severity\":\"Medium\",\"justification\":\"The function a() allocates memory via malloc(20) and returns it to bar(), where it is stored in the local pointer p. bar() never calls free() on this pointer, and since p is a local variable that goes out of scope when bar() returns, the reference to the allocated memory is lost. This constitutes a memory leak: every call to bar() permanently consumes 20 bytes of heap memory.\",\"code\":\"char *p = (char*)a();\"},{\"weakness\":\"CWE - 772 : Missing Release of Resource after Effective Lifetime\",\"type\":\"Reliability\",\"description\":\"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\",\"severity\":\"Medium\",\"justification\":\"The heap memory returned by a() is assigned to p in bar(), but no free() call is ever made. After the assignment, the resource is never used again and its effective lifetime has ended, yet it is never released. This is an omission evidenced by the absence of any free(p) statement within the bar() function shown.\",\"code\":\"char *p = (char*)a();\"},{\"weakness\":\"CWE - 252 : Unchecked Return Value\",\"type\":\"Reliability\",\"description\":\"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\",\"severity\":\"Medium\",\"justification\":\"The call to malloc(20) is passed directly back without any check for failure. malloc() can return NULL when allocation fails; neither a() nor bar() tests for this condition, so bar() can proceed with p set to NULL without the unexpected allocation-failure state being detected or handled.\",\"code\":\"return malloc(20);\"},{\"weakness\":\"CWE - 561 : Dead code\",\"type\":\"Maintainability\",\"description\":\"The software contains dead code that can never be executed. (Thresholds are set at 5% logically dead code or 0% for code that is structurally dead. Code that exists in the source but not in the object does not count.)\",\"severity\":\"Low\",\"justification\":\"The assignment to p inside bar() is logically dead: p is declared and assigned but never read, dereferenced, or released anywhere. Additionally, the pointer returned by malloc is immediately cast to (char*) and stored without any subsequent use, making the work performed by this statement of no effect. In the two-line body of bar(), the entire effective instruction set is dead code, exceeding any reasonable threshold for logically dead code.\",\"code\":\"char *p = (char*)a();\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1449-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1449-v1.0.0/src/ipar_007.c": [
+          {
+            "id": "3ed3497b-9894-49b4-a929-ceabffb17a69",
+            "type": "N/A",
+            "weakness": "CWE-131",
+            "description": "Incorrect Calculation of Buffer Size.",
+            "severity": "N/A",
+            "code": "\t\t\t  n = arr[sizeof(arr)-1];\n",
+            "justification": "Incorrect Calculation of Buffer Size."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1449-v1.0.0/src/ipar_007.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid foo(void)\n{\n\t  int arr[20];\n\t\t  int n;\n\t\t\t  n = arr[sizeof(arr)-1];\n}\n",
+          "weaknesses": [
+            {
+              "id": "1b659ee3-7233-4161-a846-9fbd9f98d626",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "Medium",
+              "code": "int arr[20];\nn = arr[sizeof(arr)-1];",
+              "justification": "The local array 'arr' is declared inside the function and never initialized. The subsequent statement reads an element of that array ('n = arr[sizeof(arr)-1];'), so 'n' is assigned an uninitialized value read from the stack array, producing unpredictable or unintended results."
+            },
+            {
+              "id": "17281640-1f86-4bf2-b33c-a3bdafed1dd5",
+              "type": "Reliability",
+              "weakness": "CWE-908",
+              "description": "The software uses a resource that has not been properly initialized.",
+              "severity": "Medium",
+              "code": "int arr[20];\n\n  n = arr[sizeof(arr)-1];",
+              "justification": "The array 'arr' is declared but never initialized before use. The code directly accesses the resource 'arr' at its last element without any prior initialization, so an uninitialized memory resource is used."
+            },
+            {
+              "id": "4335e9f7-88df-4f06-af94-5c935310919b",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "Medium",
+              "code": "int arr[20];\n\n  n = arr[sizeof(arr)-1];",
+              "justification": "The variable 'arr' is never initialized after declaration, and the value read from it ('arr[sizeof(arr)-1]') is stored in 'n'. Because the array contents are never set, the execution environment uses unexpected values when accessing the array element."
+            },
+            {
+              "id": "6b08d230-582b-4066-adfb-53c62a49b6c8",
+              "type": "Reliability",
+              "weakness": "CWE-665",
+              "description": "The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.",
+              "severity": "Medium",
+              "code": "int arr[20];\n\n  n = arr[sizeof(arr)-1];",
+              "justification": "The resource 'arr' (a stack-allocated array) is not initialized after its declaration, leaving it in an unexpected state. The code then accesses this resource with 'arr[sizeof(arr)-1]' while it is still uninitialized."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1449-v1.0.0/src/ipar_007.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-457\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The local array 'arr' is declared inside the function and never initialized. The subsequent statement reads an element of that array ('n = arr[sizeof(arr)-1];'), so 'n' is assigned an uninitialized value read from the stack array, producing unpredictable or unintended results.\",\n      \"code\": \"int arr[20];\\nn = arr[sizeof(arr)-1];\"\n    },\n    {\n      \"weakness\": \"CWE-908\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses a resource that has not been properly initialized.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The array 'arr' is declared but never initialized before use. The code directly accesses the resource 'arr' at its last element without any prior initialization, so an uninitialized memory resource is used.\",\n      \"code\": \"int arr[20];\\n\\n  n = arr[sizeof(arr)-1];\"\n    },\n    {\n      \"weakness\": \"CWE-456\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The variable 'arr' is never initialized after declaration, and the value read from it ('arr[sizeof(arr)-1]') is stored in 'n'. Because the array contents are never set, the execution environment uses unexpected values when accessing the array element.\",\n      \"code\": \"int arr[20];\\n\\n  n = arr[sizeof(arr)-1];\"\n    },\n    {\n      \"weakness\": \"CWE-665\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The resource 'arr' (a stack-allocated array) is not initialized after its declaration, leaving it in an unexpected state. The code then accesses this resource with 'arr[sizeof(arr)-1]' while it is still uninitialized.\",\n      \"code\": \"int arr[20];\\n\\n  n = arr[sizeof(arr)-1];\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1457-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1457-v1.0.0/src/memoryleak_001.c": [
+          {
+            "id": "fa8aa423-b41a-49b0-8568-0e69dfe71ea8",
+            "type": "N/A",
+            "weakness": "CWE-401",
+            "description": "Missing Release of Memory after Effective Lifetime.",
+            "severity": "N/A",
+            "code": "  p = 0;\n",
+            "justification": "Missing Release of Memory after Effective Lifetime."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1457-v1.0.0/src/memoryleak_001.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nvoid foobar()\n{\n  char *p = (char*)malloc(12);\n  p = 0;\n  return;\n}\n",
+          "weaknesses": [
+            {
+              "id": "9cfd53b3-d44c-4527-8b11-8363b71a7d65",
+              "type": "Reliability",
+              "weakness": "CWE-401",
+              "description": "The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.",
+              "severity": "Medium",
+              "code": "char *p = (char*)malloc(12);\n  p = 0;",
+              "justification": "The function allocates memory with malloc(12) and retains the only reference to it in the pointer 'p'. The subsequent assignment 'p = 0;' overwrites the pointer, making the allocated block unreachable, and no free() is ever invoked before the function returns. The allocated memory is therefore never released, which is a direct instance of a memory leak."
+            },
+            {
+              "id": "5504083d-9f1c-470a-baac-bf5380c00612",
+              "type": "Reliability",
+              "weakness": "CWE-772",
+              "description": "The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.",
+              "severity": "Medium",
+              "code": "char *p = (char*)malloc(12);\n  p = 0;\n  return;",
+              "justification": "The heap buffer obtained from malloc(12) has its effective lifetime ended within the same function: the pointer to it is set to null ('p = 0;') and the function immediately returns without any release call. The resource is abandoned by the code but never freed, matching the definition of missing release of a resource after its effective lifetime."
+            },
+            {
+              "id": "c04835ac-9a05-46c8-9a76-550299aa00a3",
+              "type": "Reliability",
+              "weakness": "CWE-459",
+              "description": "The software does not properly \"clean up\" and remove temporary or supporting resources after they have been used.",
+              "severity": "Medium",
+              "code": "char *p = (char*)malloc(12);\n  p = 0;",
+              "justification": "The dynamically allocated buffer is a temporary supporting resource created during the function's execution. The code neither frees it nor propagates the pointer for later cleanup, instead discarding the only reference to it ('p = 0;'). The temporary resource is therefore never cleaned up after use, constituting incomplete cleanup."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1457-v1.0.0/src/memoryleak_001.c": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-401\",\"type\":\"Reliability\",\"description\":\"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\",\"severity\":\"Medium\",\"justification\":\"The function allocates memory with malloc(12) and retains the only reference to it in the pointer 'p'. The subsequent assignment 'p = 0;' overwrites the pointer, making the allocated block unreachable, and no free() is ever invoked before the function returns. The allocated memory is therefore never released, which is a direct instance of a memory leak.\",\"code\":\"char *p = (char*)malloc(12);\\n  p = 0;\"},{\"weakness\":\"CWE-772\",\"type\":\"Reliability\",\"description\":\"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\",\"severity\":\"Medium\",\"justification\":\"The heap buffer obtained from malloc(12) has its effective lifetime ended within the same function: the pointer to it is set to null ('p = 0;') and the function immediately returns without any release call. The resource is abandoned by the code but never freed, matching the definition of missing release of a resource after its effective lifetime.\",\"code\":\"char *p = (char*)malloc(12);\\n  p = 0;\\n  return;\"},{\"weakness\":\"CWE-459\",\"type\":\"Reliability\",\"description\":\"The software does not properly \\\"clean up\\\" and remove temporary or supporting resources after they have been used.\",\"severity\":\"Medium\",\"justification\":\"The dynamically allocated buffer is a temporary supporting resource created during the function's execution. The code neither frees it nor propagates the pointer for later cleanup, instead discarding the only reference to it ('p = 0;'). The temporary resource is therefore never cleaned up after use, constituting incomplete cleanup.\",\"code\":\"char *p = (char*)malloc(12);\\n  p = 0;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1482-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1482-v1.0.0/src/useafterfree_023.c": [
+          {
+            "id": "9b367aba-28ff-40ef-ab4a-1f2c849e7ab8",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "  return x;\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1482-v1.0.0/src/useafterfree_023.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nmain(){\n  char * x = malloc(1);\n  free(x);\n  return x;\n}\n",
+          "weaknesses": [
+            {
+              "id": "e653f3b8-35d8-4719-b41c-25c0e27fb9db",
+              "type": "Reliability",
+              "weakness": "CWE-416",
+              "description": "Use After Free",
+              "severity": "High",
+              "code": "```\n  free(x);\n  return x;\n```",
+              "justification": "The pointer `x` is passed to `free(x)`, releasing the heap allocation, and is then immediately returned to the caller on the next line. Returning a pointer to already-freed memory enables subsequent use of the heap resource after its release, matching the definition 'Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.' The two adjacent lines `free(x);` and `return x;` directly demonstrate the free followed by propagation of the expired pointer."
+            },
+            {
+              "id": "72a602ee-abc5-48e7-9b58-9499f771dc1c",
+              "type": "Reliability",
+              "weakness": "CWE-672",
+              "description": "Operation on a Resource after Expiration or Release",
+              "severity": "High",
+              "code": "```\n  free(x);\n  return x;\n```",
+              "justification": "The heap resource allocated by `malloc(1)` is released with `free(x)`, but the program continues to operate on that resource by using the released pointer in the `return` statement. The software uses and exposes a resource after it has been released, which matches the definition: 'The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.'"
+            },
+            {
+              "id": "6ae52112-0a56-45d6-b2cc-a3f7a55bbae1",
+              "type": "Reliability",
+              "weakness": "CWE-252",
+              "description": "Unchecked Return Value",
+              "severity": "Medium",
+              "code": "```\n  char * x = malloc(1);\n```",
+              "justification": "The return value of `malloc(1)` is assigned directly to `x` without any check for a NULL result. If the allocation fails, the program proceeds with a NULL pointer into the subsequent `free(x)` and `return x` operations, preventing detection of an unexpected allocation failure state. This matches the definition: 'The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.'"
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1482-v1.0.0/src/useafterfree_023.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-416\",\n      \"type\": \"Reliability\",\n      \"description\": \"Use After Free\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer `x` is passed to `free(x)`, releasing the heap allocation, and is then immediately returned to the caller on the next line. Returning a pointer to already-freed memory enables subsequent use of the heap resource after its release, matching the definition 'Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.' The two adjacent lines `free(x);` and `return x;` directly demonstrate the free followed by propagation of the expired pointer.\",\n      \"code\": \"```\\n  free(x);\\n  return x;\\n```\"\n    },\n    {\n      \"weakness\": \"CWE-672\",\n      \"type\": \"Reliability\",\n      \"description\": \"Operation on a Resource after Expiration or Release\",\n      \"severity\": \"High\",\n      \"justification\": \"The heap resource allocated by `malloc(1)` is released with `free(x)`, but the program continues to operate on that resource by using the released pointer in the `return` statement. The software uses and exposes a resource after it has been released, which matches the definition: 'The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.'\",\n      \"code\": \"```\\n  free(x);\\n  return x;\\n```\"\n    },\n    {\n      \"weakness\": \"CWE-252\",\n      \"type\": \"Reliability\",\n      \"description\": \"Unchecked Return Value\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The return value of `malloc(1)` is assigned directly to `x` without any check for a NULL result. If the allocation fails, the program proceeds with a NULL pointer into the subsequent `free(x)` and `return x` operations, preventing detection of an unexpected allocation failure state. This matches the definition: 'The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.'\",\n      \"code\": \"```\\n  char * x = malloc(1);\\n```\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1467-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1467-v1.0.0/src/uninit_011.c": [
+          {
+            "id": "b6e6de5b-cbd8-4c6e-b522-2701bde20969",
+            "type": "N/A",
+            "weakness": "CWE-457",
+            "description": "Use of Uninitialized Variable.",
+            "severity": "N/A",
+            "code": "  return  x?i:1;\n",
+            "justification": "Use of Uninitialized Variable."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1467-v1.0.0/src/uninit_011.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nint main(){\n  int i;\n  return  x?i:1;\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1467-v1.0.0/src/uninit_011.c": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-665: Improper Initialization\", \"type\": \"Reliability\", \"description\": \"The software does not initialize or incorrectly initializes a resource, which might leave the resource in an unexpected state when it is accessed or used.\", \"severity\": \"High\", \"justification\": \"The variable `i` is declared but never initialized before it is used in the return expression's conditional, and the identifier `x` referenced in the condition is also not initialized within this code. When the function executes, the resource (variable) may hold an unexpected value at the moment it is accessed, leading to unpredictable results.\", \"code\": \"int i;\\n  return  x?i:1;\" }, { \"weakness\": \"CWE-456: Missing Initialization of a Variable\", \"type\": \"Reliability\", \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\", \"severity\": \"Medium\", \"justification\": \"The local variable `i` is declared on the stack without any initializer. Immediately afterward it is consumed in the ternary expression, so the execution environment supplies an unexpected (indeterminate) value for this critical variable.\", \"code\": \"int i;\" }, { \"weakness\": \"CWE-457: Use of uninitialized variable\", \"type\": \"Reliability\", \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\", \"severity\": \"Critical\", \"justification\": \"The return statement directly reads the value of `i` in the ternary expression `x?i:1`. Because `i` was declared without initialization and never assigned, reading it produces undefined/indeterminate behavior, making the function's return value unpredictable whenever the condition is true. Additionally, the condition variable `x` is itself never initialized or assigned a value in the shown code, compounding the unpredictability of the expression.\", \"code\": \"return  x?i:1;\" }, { \"weakness\": \"CWE-908: Use of Uninitialized Resource\", \"type\": \"Reliability\", \"description\": \"The software uses a resource that has not been properly initialized.\", \"severity\": \"High\", \"justification\": \"The code accesses the resource `i` (an integer variable) in the conditional expression without it having been properly initialized, and evaluates the condition using `x`, which likewise has no initialized value provided anywhere in the code snippet. Uninitialized resources are consumed directly in the return computation, leaving the program's behavior undefined.\", \"code\": \"return  x?i:1;\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "1479-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1479-v1.0.0/src/useafterfree_019.c": [
+          {
+            "id": "6414dfcf-7ec4-489c-ad5b-678fbaf2ef92",
+            "type": "N/A",
+            "weakness": "CWE-415",
+            "description": "Double Free.",
+            "severity": "N/A",
+            "code": "      free(x);\n",
+            "justification": "Double Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1479-v1.0.0/src/useafterfree_019.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\n  main(int a){\n    char * x = malloc(4);\n    free(x);\n    if (a) {\n      free(x);\n    }\n  }\n    ",
+          "weaknesses": [
+            {
+              "id": "fd639af9-2176-4358-ae76-0c23042efec2",
+              "type": "Security",
+              "weakness": "CWE-415",
+              "description": "The product calls free() twice on the same memory address, potentially leading to modification of unexpected memory locations.",
+              "severity": "Critical",
+              "code": "    free(x);\n    if (a) {\n      free(x);\n    }",
+              "justification": "The memory allocated to 'x' via malloc is released with free(x) outside the if block, and then released a second time with free(x) on a different execution path inside the if block. When 'a' is non-zero, the same memory address is freed twice, which is an exact match for the double free pattern described in the weakness definition."
+            },
+            {
+              "id": "1cc0ed82-5a77-4275-9367-50e29b13b2a4",
+              "type": "Reliability",
+              "weakness": "CWE-404",
+              "description": "The program does not release or incorrectly releases a resource before it is made available for re-use.",
+              "severity": "High",
+              "code": "    free(x);\n    if (a) {\n      free(x);\n    }",
+              "justification": "The program incorrectly releases the heap resource pointed to by 'x'. The resource is freed once unconditionally, then freed again conditionally, so on one of these paths the resource is released incorrectly, making the released memory available for re-use in an inconsistent and potentially corrupted heap state."
+            },
+            {
+              "id": "540a453c-06e7-49ed-8882-db79a4b94d50",
+              "type": "Reliability",
+              "weakness": "CWE-672",
+              "description": "The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.",
+              "severity": "High",
+              "code": "      free(x);",
+              "justification": "The second free(x) call performs an operation (release of the heap resource) on a resource that was already released by the preceding free(x) call. Operating on the released resource can corrupt the heap's free-list bookkeeping."
+            },
+            {
+              "id": "74949e20-44a1-47ad-add5-cc83141daf80",
+              "type": "Reliability",
+              "weakness": "CWE-252",
+              "description": "The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.",
+              "severity": "Low",
+              "code": "    char * x = malloc(4);",
+              "justification": "The return value of malloc is assigned to 'x' without any validation. If the allocation fails, the resulting NULL pointer is not detected before being subsequently passed to free, preventing the program from detecting an unexpected allocation failure state."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1479-v1.0.0/src/useafterfree_019.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-415\",\n      \"type\": \"Security\",\n      \"description\": \"The product calls free() twice on the same memory address, potentially leading to modification of unexpected memory locations.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The memory allocated to 'x' via malloc is released with free(x) outside the if block, and then released a second time with free(x) on a different execution path inside the if block. When 'a' is non-zero, the same memory address is freed twice, which is an exact match for the double free pattern described in the weakness definition.\",\n      \"code\": \"    free(x);\\n    if (a) {\\n      free(x);\\n    }\"\n    },\n    {\n      \"weakness\": \"CWE-404\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program does not release or incorrectly releases a resource before it is made available for re-use.\",\n      \"severity\": \"High\",\n      \"justification\": \"The program incorrectly releases the heap resource pointed to by 'x'. The resource is freed once unconditionally, then freed again conditionally, so on one of these paths the resource is released incorrectly, making the released memory available for re-use in an inconsistent and potentially corrupted heap state.\",\n      \"code\": \"    free(x);\\n    if (a) {\\n      free(x);\\n    }\"\n    },\n    {\n      \"weakness\": \"CWE-672\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.\",\n      \"severity\": \"High\",\n      \"justification\": \"The second free(x) call performs an operation (release of the heap resource) on a resource that was already released by the preceding free(x) call. Operating on the released resource can corrupt the heap's free-list bookkeeping.\",\n      \"code\": \"      free(x);\"\n    },\n    {\n      \"weakness\": \"CWE-252\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\",\n      \"severity\": \"Low\",\n      \"justification\": \"The return value of malloc is assigned to 'x' without any validation. If the allocation fails, the resulting NULL pointer is not detected before being subsequently passed to free, preventing the program from detecting an unexpected allocation failure state.\",\n      \"code\": \"    char * x = malloc(4);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1475-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1475-v1.0.0/src/useafterfree_005.c": [
+          {
+            "id": "4d1db4b0-7bb9-4ee0-a46c-aa923e111c7d",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "  free(p->field); \n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1475-v1.0.0/src/useafterfree_005.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\nstruct S { void * field; };\nvoid use_after_free(struct S *p) {\n  free(p);\n  free(p->field); \n}\n",
+          "weaknesses": [
+            {
+              "id": "3457e49d-480e-4eab-a55d-f4aa4d07ce4b",
+              "type": "Reliability",
+              "weakness": "CWE-416",
+              "description": "Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.",
+              "severity": "High",
+              "code": "free(p);\n  free(p->field);",
+              "justification": "The function calls free(p), releasing the memory pointed to by p, but immediately dereferences that same freed pointer in free(p->field) to read the member 'field'. Accessing a structure field after the structure's memory has been freed is a use-after-free: the read may return stale or corrupted data, and the subsequent free() of that stale value can free an arbitrary or previously released address. The evidence is directly observable in the sequential statements where free(p) precedes p->field dereference."
+            },
+            {
+              "id": "4ae6b87f-3cdb-4f4a-ad1b-0245b9b0a9af",
+              "type": "Reliability",
+              "weakness": "CWE-825",
+              "description": "The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.",
+              "severity": "High",
+              "code": "free(p);\n  free(p->field);",
+              "justification": "The pointer p is valid when passed into the function, but after free(p) executes, the memory it points to is expired. The expression p->field dereferences this expired pointer, accessing memory that was previously valid but is no longer valid. This is precisely the expired-pointer dereference pattern, evidenced by the dereference occurring immediately after the free() call."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1475-v1.0.0/src/useafterfree_005.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-416\",\n      \"type\": \"Reliability\",\n      \"description\": \"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\n      \"severity\": \"High\",\n      \"justification\": \"The function calls free(p), releasing the memory pointed to by p, but immediately dereferences that same freed pointer in free(p->field) to read the member 'field'. Accessing a structure field after the structure's memory has been freed is a use-after-free: the read may return stale or corrupted data, and the subsequent free() of that stale value can free an arbitrary or previously released address. The evidence is directly observable in the sequential statements where free(p) precedes p->field dereference.\",\n      \"code\": \"free(p);\\n  free(p->field);\"\n    },\n    {\n      \"weakness\": \"CWE-825\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer p is valid when passed into the function, but after free(p) executes, the memory it points to is expired. The expression p->field dereferences this expired pointer, accessing memory that was previously valid but is no longer valid. This is precisely the expired-pointer dereference pattern, evidenced by the dereference occurring immediately after the free() call.\",\n      \"code\": \"free(p);\\n  free(p->field);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "2151-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\2151-v1.0.0/src/useafterfree_020.c": [
+          {
+            "id": "433139b4-563b-49ed-95eb-f80084863560",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "    x->method();\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\2151-v1.0.0/src/useafterfree_020.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\n  class A{\n    void method();\n  };\n  main(int a){\n    A *x = new A();\n    delete x;\n    x->method();\n    }\n    ",
+          "weaknesses": [
+            {
+              "id": "27bf1dc2-b633-4724-9014-3c7f4ff18177",
+              "type": "Reliability",
+              "weakness": "CWE-416",
+              "description": "Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.",
+              "severity": "High",
+              "code": "    delete x;\n    x->method();",
+              "justification": "The pointer x is allocated with 'new A()', then released with 'delete x', and is subsequently dereferenced by calling 'x->method()'. Accessing the object through a deleted pointer results in undefined behavior, since the memory pointed to by x is no longer valid at the point of the method call."
+            },
+            {
+              "id": "d6359a20-f643-4829-9d55-8b9861279fc7",
+              "type": "Reliability",
+              "weakness": "CWE-825",
+              "description": "The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.",
+              "severity": "High",
+              "code": "    delete x;\n    x->method();",
+              "justification": "The pointer x previously pointed to a valid instance of class A, but after the execution of 'delete x' the referenced memory is deallocated. The subsequent call 'x->method()' dereferences this expired pointer to memory that was previously valid but is no longer valid, which can lead to crashes or unpredictable program behavior."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\2151-v1.0.0/src/useafterfree_020.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-416\",\n      \"type\": \"Reliability\",\n      \"description\": \"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer x is allocated with 'new A()', then released with 'delete x', and is subsequently dereferenced by calling 'x->method()'. Accessing the object through a deleted pointer results in undefined behavior, since the memory pointed to by x is no longer valid at the point of the method call.\",\n      \"code\": \"    delete x;\\n    x->method();\"\n    },\n    {\n      \"weakness\": \"CWE-825\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer x previously pointed to a valid instance of class A, but after the execution of 'delete x' the referenced memory is deallocated. The subsequent call 'x->method()' dereferences this expired pointer to memory that was previously valid but is no longer valid, which can lead to crashes or unpredictable program behavior.\",\n      \"code\": \"    delete x;\\n    x->method();\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1469-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1469-v1.0.0/src/uninit_015.c": [
+          {
+            "id": "411159f4-bcb9-42d1-ba1f-dbbaaae6bd9f",
+            "type": "N/A",
+            "weakness": "CWE-824",
+            "description": "Access of Uninitialized Pointer.",
+            "severity": "N/A",
+            "code": "  x[0]=1;\n",
+            "justification": "Access of Uninitialized Pointer."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1469-v1.0.0/src/uninit_015.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nmain(){\n  char * x; \n  x[0]=1;\n}\n",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1469-v1.0.0/src/uninit_015.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-456: Missing Initialization of a Variable\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The pointer variable 'x' is declared but never initialized or assigned a valid memory address before it is used. The execution environment will use whatever indeterminate value is present in memory as the pointer value.\",\n      \"code\": \"char * x;\"\n    },\n    {\n      \"weakness\": \"CWE-457: Use of uninitialized variable\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The uninitialized pointer 'x' is dereferenced in the write operation 'x[0]=1;'. Because 'x' was never assigned a valid address, the write goes to an unpredictable memory location, producing undefined and unintended results.\",\n      \"code\": \"x[0]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-824: Access of Uninitialized Pointer\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program accesses or uses a pointer that has not been initialized. If the pointer contains an uninitialized value, then the value might not point to a valid memory location.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The pointer 'x' is declared without initialization ('char * x;') and is immediately dereferenced with an index ('x[0]=1;'). The pointer's value is indeterminate and may not point to a valid, writable memory location, causing undefined behavior or a crash.\",\n      \"code\": \"x[0]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-908: Use of Uninitialized Resource\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses a resource that has not been properly initialized.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The memory resource referenced through the pointer 'x' is used (written to) without the pointer ever having been properly initialized to point to allocated or valid memory. The code writes to memory through an unestablished resource.\",\n      \"code\": \"x[0]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-787: Out-of-bounds Write\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software writes data past the end, or before the beginning, of the intended buffer. The software may modify an index or perform pointer arithmetic that references a memory location that is outside of the boundaries of the buffer.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The statement 'x[0]=1;' writes through the pointer 'x', which was never set to point to any valid buffer. Because the pointer holds an indeterminate value, the write occurs at an arbitrary, unintended memory location outside the bounds of any intended buffer.\",\n      \"code\": \"x[0]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-123: Write-what-where condition\",\n      \"type\": \"Reliability\",\n      \"description\": \"Any condition where the attacker has the ability to write an arbitrary value to be written to an arbitrary location, often as the result of a buffer overflow.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The statement 'x[0]=1;' writes a value through an uninitialized pointer, meaning the write location is completely uncontrolled and determined by whatever garbage value resides in the pointer variable. This constitutes a write-what-where condition, as the code writes a value to an effectively arbitrary memory location.\",\n      \"code\": \"x[0]=1;\"\n    },\n    {\n      \"weakness\": \"CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software performs operations on a memory buffer, but it can read from or write to a memory location that is outside of the intended boundary of the buffer.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The program performs a memory write operation ('x[0]=1;') on the buffer accessed via pointer 'x'. Since 'x' is never initialized to point to a valid, bounded buffer, the write can occur at a memory location outside of any intended buffer boundary.\",\n      \"code\": \"x[0]=1;\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "1477-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1477-v1.0.0/src/useafterfree_016.c": [
+          {
+            "id": "21d5e9f7-01a8-4284-b7f1-283eb02a5367",
+            "type": "N/A",
+            "weakness": "CWE-416",
+            "description": "Use After Free.",
+            "severity": "N/A",
+            "code": "    free(y);\n",
+            "justification": "Use After Free."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1477-v1.0.0/src/useafterfree_016.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\n  main(){\n    char * x = malloc(4);\n    char * y = malloc(4);\n    free(y);\n    *x = *y;\n  }\n    ",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1477-v1.0.0/src/useafterfree_016.c": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-416 Use After Free\",\"type\":\"Reliability\",\"description\":\"Referencing memory after it has been freed can cause a program to crash, use unexpected values, or execute code.\",\"severity\":\"High\",\"justification\":\"The pointer y is released with free(y), then immediately dereferenced in *x = *y to read the contents of the freed allocation. Accessing memory after it has been freed is undefined behavior and directly satisfies the weakness definition.\",\"code\":\"    free(y);\\n    *x = *y;\"},{\"weakness\":\"CWE-825 Expired Pointer Dereference\",\"type\":\"Reliability\",\"description\":\"The program dereferences a pointer that contains a location for memory that was previously valid, but is no longer valid.\",\"severity\":\"High\",\"justification\":\"After free(y) is called, the memory pointed to by y is no longer valid, yet the next statement dereferences y in the expression *y. This is an expired pointer dereference, matching the weakness definition.\",\"code\":\"    free(y);\\n    *x = *y;\"},{\"weakness\":\"CWE-672 Operation on a Resource after Expiration or Release\",\"type\":\"Reliability\",\"description\":\"The software uses, accesses, or otherwise operates on a resource after that resource has been expired, released, or revoked.\",\"severity\":\"High\",\"justification\":\"The resource y is released via free(y) and then operated on in the same call sequence when its contents are copied. This constitutes operating on a resource after its release, as defined by the weakness.\",\"code\":\"    free(y);\\n    *x = *y;\"},{\"weakness\":\"CWE-252 Unchecked Return Value\",\"type\":\"Reliability\",\"description\":\"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\",\"severity\":\"Medium\",\"justification\":\"Both malloc calls assign their results to x and y without verifying that allocation succeeded. If malloc returns NULL, any subsequent use of these pointers will dereference a NULL pointer, and the failure state is never detected by the code.\",\"code\":\"    char * x = malloc(4);\\n    char * y = malloc(4);\"},{\"weakness\":\"CWE-401 Improper Release of Memory Before Removing Last Reference ('Memory Leak')\",\"type\":\"Performance Efficiency\",\"description\":\"The software does not sufficiently track and release allocated memory after it has been used, which slowly consumes remaining memory.\",\"severity\":\"Medium\",\"justification\":\"The buffer allocated to x is never released before the function ends. By contrast, y is explicitly freed with free(y), showing that free() is the intended release mechanism, and the absence of a corresponding free(x) leaves the allocated memory leaked.\",\"code\":\"    char * x = malloc(4);\"},{\"weakness\":\"CWE-772 Missing Release of Resource after Effective Lifetime\",\"type\":\"Performance Efficiency\",\"description\":\"The software does not release a resource after its effective lifetime has ended, i.e., after the resource is no longer needed.\",\"severity\":\"Medium\",\"justification\":\"The allocation stored in x is used once (*x = *y) and the function then exits without releasing it, so the resource is not freed after its effective lifetime has ended.\",\"code\":\"    char * x = malloc(4);\"},{\"weakness\":\"CWE-404 Improper Resource Shutdown or Release\",\"type\":\"Performance Efficiency\",\"description\":\"The program does not release or incorrectly releases a resource before it is made available for re-use.\",\"severity\":\"Medium\",\"justification\":\"The program incorrectly handles resource lifecycle management: the resource y is released with free(y) but subsequently accessed, and the resource x is never released at all before program termination, violating proper resource shutdown and release.\",\"code\":\"    char * x = malloc(4);\\n    char * y = malloc(4);\\n    free(y);\\n    *x = *y;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "1465-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1465-v1.0.0/src/uninit_002.c": [
+          {
+            "id": "3cb08b76-e50f-4b94-954a-d0ed2202385e",
+            "type": "N/A",
+            "weakness": "CWE-824",
+            "description": "Access of Uninitialized Pointer.",
+            "severity": "N/A",
+            "code": "  *x=1;\n",
+            "justification": "Access of Uninitialized Pointer."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2017-09-18-klocwork-test-suite\\1465-v1.0.0/src/uninit_002.c",
+          "extension": "c",
+          "content": "   \n                                                  \n                                                                                 \n                                                                                \n                                                                           \n                                                                                \n                                                                                     \n                                                                                       \n                                    \n                                                                                  \n                                                                                                \n                                                                \n                                                                                    \n                                                                                  \n\n                                                                                  \n                                                                         \n                                                                                        \n                                                                                           \n                                                    \n                                                                                \n                                                                                         \n                                                                                      \n                                                                               \n                                                                              \n  \n\n\nmain(){\n  char * x; \n  *x=1;\n}\n",
+          "weaknesses": [
+            {
+              "id": "db0f89b1-ed3e-4969-a469-e4bd6f3f7fb0",
+              "type": "Reliability",
+              "weakness": "CWE-824",
+              "description": "The program accesses or uses a pointer that has not been initialized. If the pointer contains an uninitialized value, then the value might not point to a valid memory location.",
+              "severity": "Critical",
+              "code": "*x=1;",
+              "justification": "The pointer variable 'x' is declared without being initialized and is immediately dereferenced with the write operation '*x=1;'. Because 'x' contains an indeterminate value, the write goes to an arbitrary, potentially invalid memory location, causing undefined behavior such as a crash or memory corruption."
+            },
+            {
+              "id": "8fb74506-cb8f-4715-8d29-201f6525ecf4",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "High",
+              "code": "*x=1;",
+              "justification": "The variable 'x' is declared but never assigned a value before it is used in the dereference '*x=1;'. Using this uninitialized variable produces unpredictable behavior, since the pointer may contain garbage that is treated as a memory address."
+            },
+            {
+              "id": "aee219e1-7c56-4c07-a4b5-fa143997f95e",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "High",
+              "code": "char * x;",
+              "justification": "The declaration 'char * x;' creates a pointer variable that is never initialized to a valid address before its use. This omission means the program relies on an unexpected memory address, as directly evidenced by the uninitialized declaration followed by the dereference."
+            },
+            {
+              "id": "3847b49f-23fd-48df-ad2d-fc90a7dafe38",
+              "type": "Reliability",
+              "weakness": "CWE-908",
+              "description": "The software uses a resource that has not been properly initialized.",
+              "severity": "High",
+              "code": "*x=1;",
+              "justification": "The pointer resource 'x' is used in the dereference '*x=1;' without ever being properly initialized to point to allocated or valid memory. The program therefore operates on an uninitialized resource, resulting in undefined behavior."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2017-09-18-klocwork-test-suite\\1465-v1.0.0/src/uninit_002.c": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-824\",\n      \"type\": \"Reliability\",\n      \"description\": \"The program accesses or uses a pointer that has not been initialized. If the pointer contains an uninitialized value, then the value might not point to a valid memory location.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The pointer variable 'x' is declared without being initialized and is immediately dereferenced with the write operation '*x=1;'. Because 'x' contains an indeterminate value, the write goes to an arbitrary, potentially invalid memory location, causing undefined behavior such as a crash or memory corruption.\",\n      \"code\": \"*x=1;\"\n    },\n    {\n      \"weakness\": \"CWE-457\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"High\",\n      \"justification\": \"The variable 'x' is declared but never assigned a value before it is used in the dereference '*x=1;'. Using this uninitialized variable produces unpredictable behavior, since the pointer may contain garbage that is treated as a memory address.\",\n      \"code\": \"*x=1;\"\n    },\n    {\n      \"weakness\": \"CWE-456\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\n      \"severity\": \"High\",\n      \"justification\": \"The declaration 'char * x;' creates a pointer variable that is never initialized to a valid address before its use. This omission means the program relies on an unexpected memory address, as directly evidenced by the uninitialized declaration followed by the dereference.\",\n      \"code\": \"char * x;\"\n    },\n    {\n      \"weakness\": \"CWE-908\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses a resource that has not been properly initialized.\",\n      \"severity\": \"High\",\n      \"justification\": \"The pointer resource 'x' is used in the dereference '*x=1;' without ever being properly initialized to point to allocated or valid memory. The program therefore operates on an uninitialized resource, resulting in undefined behavior.\",\n      \"code\": \"*x=1;\"\n    }\n  ]\n}"
+        ]
+      }
+    }
+  ]
+}

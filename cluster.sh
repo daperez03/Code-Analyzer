@@ -11,5 +11,5 @@
 #SBATCH --gres=gpu:2
 
 module load miniconda3 cuda11.4
-conda activate python3.14.4
+conda activate python3.9
 srun python src/main.py

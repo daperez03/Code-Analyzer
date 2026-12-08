@@ -1,0 +1,872 @@
+{
+  "name": "2022-08-02-php-test-suite-xss-v1-0-0",
+  "test_cases": [
+    {
+      "name": "501061-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501061-v1.0.0/src/sample.php": [
+          {
+            "id": "c86045c7-5a1c-495d-9330-7432a64eabe1",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501061-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: environment_var\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nputenv((\"IMPORTANT_VARIABLE=\" . $sanitized));\n$dataflow = getenv(\"IMPORTANT_VARIABLE\");\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "b7c6e677-8008-450b-9da9-b9fcb6ff56cd",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "High",
+              "code": "echo($context);",
+              "justification": "The source code takes data directly from the HTTP GET request ($_GET) with an empty filter set (Filters:[]) and no sanitization (nosanitization), copies it verbatim into $sanitized, and then constructs output that is echoed back without any neutralization of special elements. Attacker-controlled input such as '<script>' tags can therefore be embedded directly into the generated page served to other users, enabling stored/reflected cross-site scripting. The exploit description in the code metadata itself confirms the 'xss_plain' context and that the state is 'Bad' and 'Exploitable: Yes'."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501061-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"High\",\n      \"justification\": \"The source code takes data directly from the HTTP GET request ($_GET) with an empty filter set (Filters:[]) and no sanitization (nosanitization), copies it verbatim into $sanitized, and then constructs output that is echoed back without any neutralization of special elements. Attacker-controlled input such as '<script>' tags can therefore be embedded directly into the generated page served to other users, enabling stored/reflected cross-site scripting. The exploit description in the code metadata itself confirms the 'xss_plain' context and that the state is 'Bad' and 'Exploitable: Yes'.\",\n      \"code\": \"echo($context);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501073-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501073-v1.0.0/src/sample.php": [
+          {
+            "id": "dfa288b6-5048-4b56-b7a5-d11f8f026024",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501073-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: singleton_set\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \nclass Storage\n{\n  private $val;\n  public function setValue($a)\n  {\n    $this->$val = $a;\n  }\n  public function getValue()\n  {\n    return $this->$val;\n  }\n}\nclass SingletonClassStorage\n{\n  private static $_app;\n  public static function app()\n  {\n    return self::$_app;\n  }\n  public static function setApplication($app)\n  {\n    if((self::$_app === null) || ($app === null))\n    {\n      self::$_app = $app;\n    }\n  }\n}\n\n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$obj = new Storage();\n$obj->setValue($sanitized);\nSingletonClassStorage::setApplication($obj);\n$dataflow = SingletonClassStorage::app()->getValue();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "41000d85-ca01-438e-b0a4-d315638bd47f",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from aweb request.2. The web application dynamically generates a web pagethat contains this untrusted data.3. During page generation, the application does not preventthe data from containing content that is executable by aweb browser, such as JavaScript, HTML tags, HTMLattributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a webbrowser, which contains malicious script that was injectedusing the untrusted data.5. Since the script comes from a web page that was sentby the web server, the victim's web browser executes themalicious script in the context of the web server's domain.6. This effectively violates the intention of the webbrowser's same-origin policy, which states that scripts inone domain should not be able to access resources or runcode in a different domain.",
+              "severity": "High",
+              "code": "echo($context);",
+              "justification": "Untrusted input from $_GET is read without any sanitization (the sample header states 'nosanitization') and flows through the Storage object into $dataflow, is concatenated into $context, and is passed directly to echo without HTML entity encoding or any output neutralization. An attacker supplying a payload such as <script> in the 't' parameter gets script content rendered into the output page."
+            },
+            {
+              "id": "712100a2-0233-40fe-b59a-aeedd58dfdc5",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "High",
+              "code": "    $this->$val = $a;",
+              "justification": "In setValue, the statement `$this->$val = $a;` uses $val as a variable property name (a variable variable/property). There is no initialized local variable named $val inside the method at the time of use; the intended code was `$this->val = $a;` (using the property fixed name). The uninitialized $val produces an invalid/undefined property name, so the assigned value is stored in an unintended location instead of the declared $val property."
+            },
+            {
+              "id": "d30649e3-229b-4ccb-8c68-e0018d06e57f",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "High",
+              "code": "    return $this->$val;",
+              "justification": "In getValue, the statement `return $this->$val;` again uses $val as a variable property name. No local variable $val has been initialized within this method, so the returned property name is undefined and the read does not access the intended `val` member. This makes the method return an undefined/empty property value rather than the stored data, causing the dataflow to produce unexpected or empty results."
+            },
+            {
+              "id": "d2186cff-f02d-4242-9a11-09f7d0e4dd3d",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "Medium",
+              "code": "  private $val;",
+              "justification": "The class member $val is declared but never initialized with a value, and the code later attempts to use it (via `$this->$val`) as a variable property name in setValue/getValue. Because the variable is never initialized before use, the object ends up operating on undefined property names rather than the declared member, producing unexpected state in the Storage object."
+            },
+            {
+              "id": "e315b7fa-46e5-45c0-b202-cdc393678a5a",
+              "type": "Reliability",
+              "weakness": "CWE-480",
+              "description": "The programmer accidentally uses the wrong operator, which changes the application logic in security-relevantways.",
+              "severity": "Medium",
+              "code": "    if((self::$_app === null) || ($app === null))",
+              "justification": "In setApplication, the condition uses the OR operator (`||`) where the intent of guarding singleton assignment requires AND logic (the existing value must be null AND the incoming value must not be null). With `||`, the second operand `$app === null` makes the branch true whenever a null application is passed, allowing a later call like `setApplication(null)` to overwrite an already-established singleton with null, corrupting the application-wide reference and breaking subsequent `SingletonClassStorage::app()->getValue()` calls."
+            },
+            {
+              "id": "d32defc9-cf30-4eca-98cb-f10a2852f622",
+              "type": "Reliability",
+              "weakness": "CWE-1096",
+              "description": "The software implements a Singleton design pattern but does not use appropriate locking or other synchronizationmechanism to ensure that the singleton class is onlyinstantiated once.",
+              "severity": "Medium",
+              "code": "      self::$_app = $app;",
+              "justification": "SingletonClassStorage implements the singleton pattern with the static member $_app and the setter setApplication, which performs a check-then-assign on the static holder (`if ... self::$_app = $app;`). No locking or synchronization mechanism of any kind protects this check-then-assign sequence, so concurrent invocations can race and violate the guarantee that the class is instantiated only once."
+            },
+            {
+              "id": "f54993df-a467-4981-832a-86e85a1aac91",
+              "type": "Reliability",
+              "weakness": "CWE-1058",
+              "description": "The code contains a function or method that operates in amulti-threaded environment but owns an unsafe non-final static storable or member data element.",
+              "severity": "Medium",
+              "code": "  private static $_app;",
+              "justification": "The methods app() and setApplication of SingletonClassStorage own and mutate the static storable element $_app, which is declared static and is not final/immutable. In a server context that handles concurrent requests/threads (typical for PHP web deployments), this shared writable static data is accessed and modified without any synchronization, making it an unsafe non-final static member in an invokable control element."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501073-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from aweb request.2. The web application dynamically generates a web pagethat contains this untrusted data.3. During page generation, the application does not preventthe data from containing content that is executable by aweb browser, such as JavaScript, HTML tags, HTMLattributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a webbrowser, which contains malicious script that was injectedusing the untrusted data.5. Since the script comes from a web page that was sentby the web server, the victim's web browser executes themalicious script in the context of the web server's domain.6. This effectively violates the intention of the webbrowser's same-origin policy, which states that scripts inone domain should not be able to access resources or runcode in a different domain.\",\"severity\":\"High\",\"justification\":\"Untrusted input from $_GET is read without any sanitization (the sample header states 'nosanitization') and flows through the Storage object into $dataflow, is concatenated into $context, and is passed directly to echo without HTML entity encoding or any output neutralization. An attacker supplying a payload such as <script> in the 't' parameter gets script content rendered into the output page.\",\"code\":\"echo($context);\"},{\"weakness\":\"CWE-457\",\"type\":\"Reliability\",\"description\":\"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\"severity\":\"High\",\"justification\":\"In setValue, the statement `$this->$val = $a;` uses $val as a variable property name (a variable variable/property). There is no initialized local variable named $val inside the method at the time of use; the intended code was `$this->val = $a;` (using the property fixed name). The uninitialized $val produces an invalid/undefined property name, so the assigned value is stored in an unintended location instead of the declared $val property.\",\"code\":\"    $this->$val = $a;\"},{\"weakness\":\"CWE-457\",\"type\":\"Reliability\",\"description\":\"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\"severity\":\"High\",\"justification\":\"In getValue, the statement `return $this->$val;` again uses $val as a variable property name. No local variable $val has been initialized within this method, so the returned property name is undefined and the read does not access the intended `val` member. This makes the method return an undefined/empty property value rather than the stored data, causing the dataflow to produce unexpected or empty results.\",\"code\":\"    return $this->$val;\"},{\"weakness\":\"CWE-456\",\"type\":\"Reliability\",\"description\":\"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\"severity\":\"Medium\",\"justification\":\"The class member $val is declared but never initialized with a value, and the code later attempts to use it (via `$this->$val`) as a variable property name in setValue/getValue. Because the variable is never initialized before use, the object ends up operating on undefined property names rather than the declared member, producing unexpected state in the Storage object.\",\"code\":\"  private $val;\"},{\"weakness\":\"CWE-480\",\"type\":\"Reliability\",\"description\":\"The programmer accidentally uses the wrong operator, which changes the application logic in security-relevantways.\",\"severity\":\"Medium\",\"justification\":\"In setApplication, the condition uses the OR operator (`||`) where the intent of guarding singleton assignment requires AND logic (the existing value must be null AND the incoming value must not be null). With `||`, the second operand `$app === null` makes the branch true whenever a null application is passed, allowing a later call like `setApplication(null)` to overwrite an already-established singleton with null, corrupting the application-wide reference and breaking subsequent `SingletonClassStorage::app()->getValue()` calls.\",\"code\":\"    if((self::$_app === null) || ($app === null))\"},{\"weakness\":\"CWE-1096\",\"type\":\"Reliability\",\"description\":\"The software implements a Singleton design pattern but does not use appropriate locking or other synchronizationmechanism to ensure that the singleton class is onlyinstantiated once.\",\"severity\":\"Medium\",\"justification\":\"SingletonClassStorage implements the singleton pattern with the static member $_app and the setter setApplication, which performs a check-then-assign on the static holder (`if ... self::$_app = $app;`). No locking or synchronization mechanism of any kind protects this check-then-assign sequence, so concurrent invocations can race and violate the guarantee that the class is instantiated only once.\",\"code\":\"      self::$_app = $app;\"},{\"weakness\":\"CWE-1058\",\"type\":\"Reliability\",\"description\":\"The code contains a function or method that operates in amulti-threaded environment but owns an unsafe non-final static storable or member data element.\",\"severity\":\"Medium\",\"justification\":\"The methods app() and setApplication of SingletonClassStorage own and mutate the static storable element $_app, which is declared static and is not final/immutable. In a server context that handles concurrent requests/threads (typical for PHP web deployments), this shared writable static data is accessed and modified without any synchronization, making it an unsafe non-final static member in an invokable control element.\",\"code\":\"  private static $_app;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501059-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501059-v1.0.0/src/sample.php": [
+          {
+            "id": "dd43ae76-54fd-420e-892d-6e14c4e7dd64",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501059-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: __get__set\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nclass GetSet\n{\n  function __get($property)\n  {\n    return $this->property;\n  }\n  function __set($property, $value)\n  {\n    $this->property = $value;\n  }\n}\n$getset = new GetSet();\n$getset->value = $sanitized;\n$dataflow = $getset->value;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "089961a4-c8df-4e9e-b103-583791958d11",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "\"sanitized = $tainted;\"",
+              "justification": "Internally documented analysis metadata confirms the source is $_GET, with the value `$_GET[\"t\"]` flowing into sink `$echo($context)` with empty Filters:[], nosanitization, and no encoding. The tainted value is copied through `$sanitized = $tainted` (no sanitization), propagated via a magic getter/setter, and emitted directly to the page in an XSS plain text context, with a documented exploit path of `<script>` tag injection."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501059-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\"severity\":\"Critical\",\"justification\":\"Internally documented analysis metadata confirms the source is $_GET, with the value `$_GET[\\\"t\\\"]` flowing into sink `$echo($context)` with empty Filters:[], nosanitization, and no encoding. The tainted value is copied through `$sanitized = $tainted` (no sanitization), propagated via a magic getter/setter, and emitted directly to the page in an XSS plain text context, with a documented exploit path of `<script>` tag injection.\",\"code\":\"\\\"sanitized = $tainted;\\\"\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501071-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501071-v1.0.0/src/sample.php": [
+          {
+            "id": "dbf60e27-3cee-4949-99ab-4235fea9f281",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501071-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: singleton_class\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \nclass Storage\n{\n  private $val;\n  public function setValue($a)\n  {\n    $this->$val = $a;\n  }\n  public function getValue()\n  {\n    return $this->$val;\n  }\n}\nclass SingletonFactory\n{\n  private static $_models = [];\n  public static function model($className=__CLASS__)\n  {\n    if(isset(self::$_models[$className]))\n    {\n      return self::$_models[$className];\n    }\n    else\n    {\n      $model = (self::$_models[$className] = new $className(null));\n      return $model;\n    }\n  }\n}\n\n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nSingletonFactory::model(\"Storage\")->setValue($sanitized);\n$dataflow = SingletonFactory::model(\"Storage\")->getValue();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "ab458c6c-3941-4f81-92c5-7005d0da24bf",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "High",
+              "code": "$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "The value read directly from the user-controlled $_GET superglobal (`$tainted = $_GET;`) is copied into `$sanitized` with no sanitization or encoding applied. It flows through the Storage object into `$dataflow` and `$context``, and is then emitted directly to the page output via the echo statement without any escaping (e.g., htmlspecialchars). This allows an attacker to inject script/HTML markup, resulting in a reflected Cross-site Scripting weakness."
+            },
+            {
+              "id": "9973b82c-5366-4c5c-bac3-f0ee16d82e10",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "Medium",
+              "code": "$this->$val = $a;",
+              "justification": "The class declares the property `private $val;`, but the setter uses `$this->$val` which evaluates the (never initialized, method-local) variable `$val` as a variable-variable property name instead of accessing the declared `val` property. At runtime `$val` is undefined in the method scope, so the implementation stores to and reads from an unintended, dynamically-named key derived from an uninitialized variable, producing unexpected behavior instead of the intended property access."
+            },
+            {
+              "id": "374a502d-3f2b-4f03-92fb-449a5e237908",
+              "type": "Reliability",
+              "weakness": "CWE-457",
+              "description": "The code uses a variable that has not been initialized, leading to unpredictable or unintended results.",
+              "severity": "Medium",
+              "code": "return $this->$val;",
+              "justification": "In the getter, `return $this->$val;` again treats `$val` as a variable-variable property name. The variable `$val` has never been initialized in this function scope, so the returned value depends on an uninitialized variable rather than the declared property, leading to unpredictable results."
+            },
+            {
+              "id": "d136da4c-8d7f-4e56-9d48-be62ff81b3e0",
+              "type": "Reliability",
+              "weakness": "CWE-456",
+              "description": "The software does not initialize critical variables, which causes the execution environment to use unexpected values.",
+              "severity": "Low",
+              "code": "public function setValue($a)\n  {\n    $this->$val = $a;\n  }",
+              "justification": "The critical variable `$val` used for dynamic property access in the setter and getter is never initialized anywhere in the code (only the property `val` is declared). Because the value governing which instance member is accessed comes from an unset variable, execution can proceed with an unexpected empty/undefined property name."
+            },
+            {
+              "id": "580c1295-1019-47c9-b607-3a5e3114c528",
+              "type": "Reliability",
+              "weakness": "CWE-543",
+              "description": "The software uses the singleton pattern when creating a resource within a multithreaded environment.",
+              "severity": "Medium",
+              "code": "$model = (self::$_models[$className] = new $className(null));",
+              "justification": "The SingletonFactory implements singleton-pattern creation of instances via a shared static cache (`self::$_models`). The instance creation path checks the cache and then creates and stores the instance in separate, unsynchronized steps; no lock, mutex, or other synchronization mechanism guards this state, so concurrent invocations could each construct an instance and corrupt the shared registry."
+            },
+            {
+              "id": "e2416f53-cb16-4f50-a3a1-58f0803d95ea",
+              "type": "Reliability",
+              "weakness": "CWE-1096",
+              "description": "The software implements a Singleton design pattern but does not use appropriate locking or other synchronization mechanism to ensure that the singleton class is only instantiated once.",
+              "severity": "Medium",
+              "code": "if(isset(self::$_models[$className]))\n    {\n      return self::$_models[$className];\n    }",
+              "justification": "The singleton cache check `if(isset(self::$_models[$className]))` and the subsequent instance creation/assignment occur without any locking or synchronization. Under concurrent access, the check-then-create sequence is not atomic, so the singleton class may be instantiated more than once, defeating the singleton guarantee."
+            },
+            {
+              "id": "c7a67847-4bca-4ad4-971b-ca2d696d5461",
+              "type": "Performance Efficiency",
+              "weakness": "CWE-1042",
+              "description": "The code contains a member element that is declared as static (but not final), in which its parent class element is not a singleton class.",
+              "severity": "Low",
+              "code": "private static $_models = [];",
+              "justification": "The class SingletonFactory declares the static member `$_models` (no final/readonly modifier) as mutable, shared state. SingletonFactory itself is a static factory, not a singleton class with a single managed instance, so this mutable static member data element is held outside of a singleton class element."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501071-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"High\",\n      \"justification\": \"The value read directly from the user-controlled $_GET superglobal (`$tainted = $_GET;`) is copied into `$sanitized` with no sanitization or encoding applied. It flows through the Storage object into `$dataflow` and `$context``, and is then emitted directly to the page output via the echo statement without any escaping (e.g., htmlspecialchars). This allows an attacker to inject script/HTML markup, resulting in a reflected Cross-site Scripting weakness.\",\n      \"code\": \"$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n    },\n    {\n      \"weakness\": \"CWE-457\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The class declares the property `private $val;`, but the setter uses `$this->$val` which evaluates the (never initialized, method-local) variable `$val` as a variable-variable property name instead of accessing the declared `val` property. At runtime `$val` is undefined in the method scope, so the implementation stores to and reads from an unintended, dynamically-named key derived from an uninitialized variable, producing unexpected behavior instead of the intended property access.\",\n      \"code\": \"$this->$val = $a;\"\n    },\n    {\n      \"weakness\": \"CWE-457\",\n      \"type\": \"Reliability\",\n      \"description\": \"The code uses a variable that has not been initialized, leading to unpredictable or unintended results.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"In the getter, `return $this->$val;` again treats `$val` as a variable-variable property name. The variable `$val` has never been initialized in this function scope, so the returned value depends on an uninitialized variable rather than the declared property, leading to unpredictable results.\",\n      \"code\": \"return $this->$val;\"\n    },\n    {\n      \"weakness\": \"CWE-456\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software does not initialize critical variables, which causes the execution environment to use unexpected values.\",\n      \"severity\": \"Low\",\n      \"justification\": \"The critical variable `$val` used for dynamic property access in the setter and getter is never initialized anywhere in the code (only the property `val` is declared). Because the value governing which instance member is accessed comes from an unset variable, execution can proceed with an unexpected empty/undefined property name.\",\n      \"code\": \"public function setValue($a)\\n  {\\n    $this->$val = $a;\\n  }\"\n    },\n    {\n      \"weakness\": \"CWE-543\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software uses the singleton pattern when creating a resource within a multithreaded environment.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The SingletonFactory implements singleton-pattern creation of instances via a shared static cache (`self::$_models`). The instance creation path checks the cache and then creates and stores the instance in separate, unsynchronized steps; no lock, mutex, or other synchronization mechanism guards this state, so concurrent invocations could each construct an instance and corrupt the shared registry.\",\n      \"code\": \"$model = (self::$_models[$className] = new $className(null));\"\n    },\n    {\n      \"weakness\": \"CWE-1096\",\n      \"type\": \"Reliability\",\n      \"description\": \"The software implements a Singleton design pattern but does not use appropriate locking or other synchronization mechanism to ensure that the singleton class is only instantiated once.\",\n      \"severity\": \"Medium\",\n      \"justification\": \"The singleton cache check `if(isset(self::$_models[$className]))` and the subsequent instance creation/assignment occur without any locking or synchronization. Under concurrent access, the check-then-create sequence is not atomic, so the singleton class may be instantiated more than once, defeating the singleton guarantee.\",\n      \"code\": \"if(isset(self::$_models[$className]))\\n    {\\n      return self::$_models[$className];\\n    }\"\n    },\n    {\n      \"weakness\": \"CWE-1042\",\n      \"type\": \"Performance Efficiency\",\n      \"description\": \"The code contains a member element that is declared as static (but not final), in which its parent class element is not a singleton class.\",\n      \"severity\": \"Low\",\n      \"justification\": \"The class SingletonFactory declares the static member `$_models` (no final/readonly modifier) as mutable, shared state. SingletonFactory itself is a static factory, not a singleton class with a single managed instance, so this mutable static member data element is held outside of a singleton class element.\",\n      \"code\": \"private static $_models = [];\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501063-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501063-v1.0.0/src/sample.php": [
+          {
+            "id": "2c16e1cd-b31b-4390-83b4-dc6b28c36486",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501063-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: compare_different_types\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nif($sanitized <= 0)\n{\n  $sanitized = 0;\n}\n$dataflow = $sanitized;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "ebe5cb6e-0e52-4632-849e-ef0645a1d8a3",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "$tainted = $tainted[\"t\"];\n$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "The value taken directly from $_GET['t'] is never sanitized or validated (the sample metadata confirms 'nosanitization' and 'Exploitable: Yes'). The tainted value is concatenated into a string that is immediately passed to echo(), which outputs it into the response page. An attacker can inject script tags or other HTML/JavaScript, which the browser executes in the context of the page, enabling a classic cross-site scripting attack as described in the exploit notes ('Create script tag with <script>'). The `<= 0` clamp does not neutralize special characters such as '<', '>' or quotes, so the untrusted input reaches the web page output as-is."
+            },
+            {
+              "id": "e2e4fd38-cff2-491c-a6b6-42d16998f8c2",
+              "type": "Security",
+              "weakness": "CWE-480",
+              "description": "The programmer accidentally uses the wrong operator, which changes the application logic in security-relevant ways.",
+              "severity": "Medium",
+              "code": "$sanitized = $tainted;\nif($sanitized <= 0)\n{\n  $sanitized = 0;\n}",
+              "justification": "The comparison `$sanitized <= 0` applies a numeric relational operator to a value that is a string from user input ($_GET['t']). Since `$sanitized` contains an arbitrary attacker-supplied string, the comparison between a string and the integer 0 does not behave as a meaningful validation or sanitization check (the sample metadata confirms the dataflow pattern 'compare_different_types'). The operator choice changes the application logic in a security-relevant way: the intended clamp is ineffective as a filter, letting any unsanitized string pass through to the output sink. This incorrectly applied operator is what allows the tainted value to reach the echo of the web page unfiltered."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501063-v1.0.0/src/sample.php": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-79\", \"type\": \"Security\", \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\", \"severity\": \"Critical\", \"justification\": \"The value taken directly from $_GET['t'] is never sanitized or validated (the sample metadata confirms 'nosanitization' and 'Exploitable: Yes'). The tainted value is concatenated into a string that is immediately passed to echo(), which outputs it into the response page. An attacker can inject script tags or other HTML/JavaScript, which the browser executes in the context of the page, enabling a classic cross-site scripting attack as described in the exploit notes ('Create script tag with <script>'). The `<= 0` clamp does not neutralize special characters such as '<', '>' or quotes, so the untrusted input reaches the web page output as-is.\", \"code\": \"$tainted = $tainted[\\\"t\\\"];\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\" }, { \"weakness\": \"CWE-480\", \"type\": \"Security\", \"description\": \"The programmer accidentally uses the wrong operator, which changes the application logic in security-relevant ways.\", \"severity\": \"Medium\", \"justification\": \"The comparison `$sanitized <= 0` applies a numeric relational operator to a value that is a string from user input ($_GET['t']). Since `$sanitized` contains an arbitrary attacker-supplied string, the comparison between a string and the integer 0 does not behave as a meaningful validation or sanitization check (the sample metadata confirms the dataflow pattern 'compare_different_types'). The operator choice changes the application logic in a security-relevant way: the intended clamp is ineffective as a filter, letting any unsanitized string pass through to the output sink. This incorrectly applied operator is what allows the tainted value to reach the echo of the web page unfiltered.\", \"code\": \"$sanitized = $tainted;\\nif($sanitized <= 0)\\n{\\n  $sanitized = 0;\\n}\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "501067-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501067-v1.0.0/src/sample.php": [
+          {
+            "id": "df0e2b61-d787-43db-8a8d-cfeb6c3cdb6b",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501067-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: assignment\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$dataflow = $sanitized;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "60b0233e-dd1f-45b3-97ee-6208a9dc094d",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$dataflow = $sanitized;\n$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "The user-controlled `$_GET` parameter is retrieved, assigned through intermediate variables (`$tainted`, `$sanitized`, `$dataflow`) without any sanitization or validation (as documented in the header comments: 'Sanitization: nosanitization', 'Source: _GET ==> Filters:[]'), concatenated directly into a string with the 'Hello' literal, and passed to `echo()` for output in an XSS-relevant plain context ('Context: xss_plain', 'Sink: echo_func'). An attacker controlling the `t` GET parameter can inject arbitrary HTML or JavaScript (e.g., a `<script>` tag as described in the exploit notes), which will be rendered and executed in the browser of other users visiting the page, enabling cross-site scripting attacks such as session hijacking, credential theft, or defacement."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501067-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The user-controlled `$_GET` parameter is retrieved, assigned through intermediate variables (`$tainted`, `$sanitized`, `$dataflow`) without any sanitization or validation (as documented in the header comments: 'Sanitization: nosanitization', 'Source: _GET ==> Filters:[]'), concatenated directly into a string with the 'Hello' literal, and passed to `echo()` for output in an XSS-relevant plain context ('Context: xss_plain', 'Sink: echo_func'). An attacker controlling the `t` GET parameter can inject arbitrary HTML or JavaScript (e.g., a `<script>` tag as described in the exploit notes), which will be rendered and executed in the browser of other users visiting the page, enabling cross-site scripting attacks such as session hijacking, credential theft, or defacement.\",\n      \"code\": \"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\n$dataflow = $sanitized;\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501075-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501075-v1.0.0/src/sample.php": [
+          {
+            "id": "76f250a4-6f00-4a01-8726-a97944f522f1",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501075-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: list_assignment\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$arr = [\"foo\", $sanitized];\n[$other, $dataflow] = $arr;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "917eaf1d-6bc3-4e7c-8d5e-8a1a0303f191",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.",
+              "severity": "High",
+              "code": "```php\n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$context = (\"Hello\" . $dataflow);\necho($context);\n```",
+              "justification": "The value retrieved from $_GET (an untrusted HTTP request parameter) is directly stored in $sanitized without any sanitization or validation, as shown by `$sanitized = $tainted;`. This untrusted value flows through `$sanitized` into `$arr`, is unpacked via list assignment into `$dataflow`, concatenated into `$context` with `(\"Hello\" . $dataflow)`, and finally emitted to the HTTP response body via `echo($context);` without any HTML encoding or output escaping. Since the data is placed directly into the plain HTML output context, an attacker can supply a payload such as `<script>` through the query parameter and have it executed in the browser of any user visiting the page. The full dataflow from untrusted source to unescaped web page output is observable in the code and matches the XSS pattern (CWE-79) described in the context."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501075-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.\",\n      \"severity\": \"High\",\n      \"justification\": \"The value retrieved from $_GET (an untrusted HTTP request parameter) is directly stored in $sanitized without any sanitization or validation, as shown by `$sanitized = $tainted;`. This untrusted value flows through `$sanitized` into `$arr`, is unpacked via list assignment into `$dataflow`, concatenated into `$context` with `(\\\"Hello\\\" . $dataflow)`, and finally emitted to the HTTP response body via `echo($context);` without any HTML encoding or output escaping. Since the data is placed directly into the plain HTML output context, an attacker can supply a payload such as `<script>` through the query parameter and have it executed in the browser of any user visiting the page. The full dataflow from untrusted source to unescaped web page output is observable in the code and matches the XSS pattern (CWE-79) described in the context.\",\n      \"code\": \"```php\\n$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\\n```\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501069-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501069-v1.0.0/src/sample.php": [
+          {
+            "id": "2af2a8c9-832b-48f7-8f8e-aca937e7f190",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501069-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: call_user_func_simple\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in)\n{\n  return $var_in;\n}\n$dataflow = call_user_func(\"sanitize\", $sanitized);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501069-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from aweb request.2. The web application dynamically generates a web pagethat contains this untrusted data.3. During page generation, the application does not preventthe data from containing content that is executable by aweb browser, such as JavaScript, HTML tags, HTMLattributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a webbrowser, which contains malicious script that was injectedusing the untrusted data.5. Since the script comes from a web page that was sentby the web server, the victim's web browser executes themalicious script in the context of the web server's domain.6. This effectively violates the intention of the webbrowser's same-origin policy, which states that scripts inone domain should not be able to access resources or runcode in a different domain.\",\"severity\":\"High\",\"justification\":\"Untrusted user input ($tainted = $_GET[\\\"t\\\"]) flows directly into an HTML output without any sanitization or encoding. The \\\"sanitize\\\" function is a passthrough that returns its argument unchanged (return $var_in;), so the taint is never neutralized. The tainted value is concatenated into $context and passed to echo(), which writes it into the plain HTML response context. An attacker can supply input such as <script> via the GET parameter and have it executed in the victim's browser.\",\"code\":\"$dataflow = call_user_func(\\\"sanitize\\\", $sanitized);\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501077-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501077-v1.0.0/src/sample.php": [
+          {
+            "id": "61ee28b0-55f3-4d37-b687-53bc6b61c27e",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501077-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: global_variable\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction setGlobal($var)\n{\n  global $g;\n  $g = $var;\n}\nfunction getGlobal()\n{\n  global $g;\n  return $g;\n}\nsetGlobal($sanitized);\n$dataflow = getGlobal();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "0d3f327c-6979-4bd5-a112-6e92039d6220",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "High",
+              "code": "$tainted = $_GET;$sanitized = $tainted;echo($context);",
+              "justification": "The code takes data directly from the user-controllable $_GET superglobal (source) and assigns it to $tainted with no sanitization, validation, or encoding applied ($sanitized = $tainted; performs no transformation, as confirmed by the nosanitization filter metadata). The value is then passed through global variable functions (setGlobal/getGlobal), concatenated into $context, and passed directly to echo($context);, which is an output sink rendered in the browser. An attacker supplying input such as <script>... causes the payload to execute in the page context, directly matching the Cross-site Scripting weakness definition."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501077-v1.0.0/src/sample.php": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-79\", \"type\": \"Security\", \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\", \"severity\": \"High\", \"justification\": \"The code takes data directly from the user-controllable $_GET superglobal (source) and assigns it to $tainted with no sanitization, validation, or encoding applied ($sanitized = $tainted; performs no transformation, as confirmed by the nosanitization filter metadata). The value is then passed through global variable functions (setGlobal/getGlobal), concatenated into $context, and passed directly to echo($context);, which is an output sink rendered in the browser. An attacker supplying input such as \\u003cscript\\u003e... causes the payload to execute in the page context, directly matching the Cross-site Scripting weakness definition.\", \"code\": \"$tainted = $_GET;$sanitized = $tainted;echo($context);\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "501065-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501065-v1.0.0/src/sample.php": [
+          {
+            "id": "9ae2dff3-4ffb-4b2e-8c78-2a2544f23453",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501065-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: subclass_getter\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nclass Component\n{\n  function __get($property)\n  {\n    $getter = (\"get\" . $property);\n    if(method_exists($this, $getter))\n    {\n      return $this->$getter();\n    }\n  }\n}\nclass Application extends Component\n{\n  protected $value = \"\";\n  function getvalue()\n  {\n    return $this->value;\n  }\n  function setter($val)\n  {\n    $this->value = $val;\n  }\n}\n$getset = new Application();\n$getset->setter($sanitized);\n$dataflow = $getset->value;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "18ec2a45-55cd-4b4b-aa63-f262dee66d75",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.",
+              "severity": "High",
+              "code": "echo($context);      \"t\"\"], copied into $sanitized without any sanitization ($sanitized = $tainted;), stored via $getset->setter($sanitized);, then concatenated into $context = (\"Hello\" . $dataflow); and finally emitted to the HTTP response body with echo($context);. No escaping, encoding, or output-neutralization function (e.g., htmlspecialchars) is applied anywhere along the dataflow path from request input to the echo statement, allowing a request such as ?t=<script>...</script> to inject arbitrary script into the generated page.",
+              "justification": "Untrusted input is taken directly from the $_GET superglobal ($_GET["
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501065-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.\",\n      \"severity\": \"High\",\n      \"justification\": \"Untrusted input is taken directly from the $_GET superglobal ($_GET[\", \"code\": \"echo($context);      \\\"t\\\"\\\"], copied into $sanitized without any sanitization ($sanitized = $tainted;), stored via $getset->setter($sanitized);, then concatenated into $context = (\\\"Hello\\\" . $dataflow); and finally emitted to the HTTP response body with echo($context);. No escaping, encoding, or output-neutralization function (e.g., htmlspecialchars) is applied anywhere along the dataflow path from request input to the echo statement, allowing a request such as ?t=<script>...</script> to inject arbitrary script into the generated page.\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501060-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501060-v1.0.0/src/sample.php": [
+          {
+            "id": "573acca6-95e8-470e-a4e8-65708734e122",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501060-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: return_reference\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in, &$var_out)\n{\n  $var_out = $var_in;\n}\nsanitize($sanitized, $dataflow);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "ec1ec9d9-ef5b-4e83-8d1e-a46ba61fa286",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "$tainted = $_GET;",
+              "justification": "The value assigned to `$tainted` originates from the superglobal `$_GET` (external HTTP request input) via `$tainted[\"t\"]`. The `$sanitized` variable is then passed through a user-defined function named `sanitize`, but this function performs no actual neutralization — it simply assigns `$var_in` directly to `$var_out` (`$var_in = $var_out;`), effectively copying the tainted data unchanged (nosanitization). The unsanitized request data is subsequently concatenated into a string context (`\"Hello\" . $dataflow`) and rendered directly to the HTTP response via `echo($context)`. Since the tainted request data flows unneutralized into an HTML page output, an attacker can inject script tags or arbitrary HTML/JavaScript that will be executed in the browser of any user visiting the generated page. There are no filters, encoding functions (e.g., `htmlspecialchars`), or escaping mechanisms anywhere in the dataflow."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501060-v1.0.0/src/sample.php": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-79\", \"type\": \"Security\", \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\", \"severity\": \"Critical\", \"justification\": \"The value assigned to `$tainted` originates from the superglobal `$_GET` (external HTTP request input) via `$tainted[\\\"t\\\"]`. The `$sanitized` variable is then passed through a user-defined function named `sanitize`, but this function performs no actual neutralization — it simply assigns `$var_in` directly to `$var_out` (`$var_in = $var_out;`), effectively copying the tainted data unchanged (nosanitization). The unsanitized request data is subsequently concatenated into a string context (`\\\"Hello\\\" . $dataflow`) and rendered directly to the HTTP response via `echo($context)`. Since the tainted request data flows unneutralized into an HTML page output, an attacker can inject script tags or arbitrary HTML/JavaScript that will be executed in the browser of any user visiting the generated page. There are no filters, encoding functions (e.g., `htmlspecialchars`), or escaping mechanisms anywhere in the dataflow.\", \"code\": \"$tainted = $_GET;\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "501072-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501072-v1.0.0/src/sample.php": [
+          {
+            "id": "cd1ddb85-ef4e-4847-8057-65fcbe4ee2cf",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501072-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: call_user_func_concat\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in)\n{\n  return $var_in;\n}\n$func_name1 = \"san\";\n$func_name2 = \"iti\";\n$func_name3 = \"ze\";\n$func_name = (($func_name1 . $func_name2) . $func_name3);\n$dataflow = call_user_func($func_name, $sanitized);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "6ac89676-fbc9-423a-836e-b86f83c1312c",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from a web request.2. The web application dynamically generates a web page that contains this untrusted data.3. During page generation, the application does not prevent the datafrom containing content that is executable by a web browser, such asJavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a web browser, whichcontains malicious script that was injected using the untrusted data.5. Since the script comes from a web page that was sent by the webserver, the victim's web browser executes the malicious script in thecontext of the web server's domain.6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not beable to access resources or run code in a different domain.",
+              "severity": "High",
+              "code": "$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in)\n{\n return $var_in;\n}\n$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "Untrusted data originating directly from the $_GET superglobal (with no filters applied, as shown by 'Filters:[]') is assigned to $tainted and then to $sanitized. The function invoked under the name constructed from 'san' . 'iti' . 'ze' — i.e., 'sanitize' — is a no-op that simply returns its input ('return $var_in;'), so no neutralization of special characters occurs anywhere in the dataflow. The unchecked value is then concatenated into $context and passed directly to echo(), which is a web-page generation sink. An attacker can inject arbitrary markup (e.g., a script tag) via the 't' GET parameter, and it will be emitted verbatim into the served page, fully matching the CWE-79 definition."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501072-v1.0.0/src/sample.php": [
+          "{ \"weaknesses\": [ { \"weakness\": \"CWE-79\", \"type\": \"Security\", \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from a web request.2. The web application dynamically generates a web page that contains this untrusted data.3. During page generation, the application does not prevent the datafrom containing content that is executable by a web browser, such asJavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a web browser, whichcontains malicious script that was injected using the untrusted data.5. Since the script comes from a web page that was sent by the webserver, the victim's web browser executes the malicious script in thecontext of the web server's domain.6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not beable to access resources or run code in a different domain.\", \"severity\": \"High\", \"justification\": \"Untrusted data originating directly from the $_GET superglobal (with no filters applied, as shown by 'Filters:[]') is assigned to $tainted and then to $sanitized. The function invoked under the name constructed from 'san' . 'iti' . 'ze' — i.e., 'sanitize' — is a no-op that simply returns its input ('return $var_in;'), so no neutralization of special characters occurs anywhere in the dataflow. The unchecked value is then concatenated into $context and passed directly to echo(), which is a web-page generation sink. An attacker can inject arbitrary markup (e.g., a script tag) via the 't' GET parameter, and it will be emitted verbatim into the served page, fully matching the CWE-79 definition.\", \"code\": \"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\nfunction sanitize($var_in)\\n{\\n return $var_in;\\n}\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\" } ] }"
+        ]
+      }
+    },
+    {
+      "name": "501070-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501070-v1.0.0/src/sample.php": [
+          {
+            "id": "87cd7ac9-7fb3-46d0-8c9b-f7b38f38cc67",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501070-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: singleton\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nclass VariableStorage\n{\n  private $variable = \"\";\n  private static $_instance = null;\n  protected function __clone()\n  {\n  }\n  protected function __construct()\n  {\n  }\n  function getInstance()\n  {\n    if(null === self::$_instance)\n    {\n      self::$_instance = new self();\n    }\n    return self::$_instance;\n  }\n  public function setParam($par)\n  {\n    $this->variable = $par;\n  }\n  public function getParam()\n  {\n    return $this->variable;\n  }\n}\nVariableStorage::getInstance()->setParam($sanitized);\n$dataflow = VariableStorage::getInstance()->getParam();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501070-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.\",\"severity\":\"High\",\"justification\":\"Untrusted, attacker-controlled data is taken directly from the $_GET superuser-controlled request array ('$tainted = $_GET;' and '$tainted = $tainted[\\\"t\\\"];'). The assignment '$sanitized = $tainted;' performs no sanitization, validation, or encoding (no filtering is applied anywhere in the file), and the value is then stored in the VariableStorage singleton and retrieved unchanged ('$dataflow = VariableStorage::getInstance()->getParam();'). Finally, the attacker-controlled data is concatenated into a string ('$context = (\\\"Hello\\\" . $dataflow);') and written directly to the output page via 'echo($context);' without any neutralization such as htmlspecialchars(). Because the output is a plain web-page context (xss_plain), an attacker can inject arbitrary content such as '<script>' tags from the GET parameter, which will be executed in the browser of any user viewing the page in the context of the application's domain.\",\"code\":\"$tainted = $_GET;\\n\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501062-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501062-v1.0.0/src/sample.php": [
+          {
+            "id": "c5f336f6-b5b3-4bf9-8233-4eaa01c00d28",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501062-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: eventmanager\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \nclass Storage\n{\n  public static $value = \"\";\n  static function setValue()\n  {\n    self::$value = Event::$data;\n  }\n}\nclass Event\n{\n  private static $events = [];\n  private static $has_run = [];\n  public static $data;\n  public static function add($name, $callback)\n  {\n    if(!isset(self::$events[$name]))\n    {\n      self::$events[$name] = [];\n    }\n    else\n    {\n      return FALSE;\n    }\n    self::$events[$name][] = $callback;\n    return TRUE;\n  }\n  public static function get($name)\n  {\n    return (empty(self::$events[$name]) ? [] : self::$events[$name]);\n  }\n  public static function run($name, &$data=NULL)\n  {\n    if(!empty(self::$events[$name]))\n    {\n      self::$data =& $data;\n      $callbacks = self::get($name);\n      foreach ($callbacks as $callback){\n        call_user_func($callback);\n      }\n      $clear_data = \"\";\n      self::$data =& $clear_data;\n      self::$has_run[$name] = $name;\n    }\n  }\n}\nEvent::add(\"event\", [\"Storage\", \"setValue\"]);\n\n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nEvent::run(\"event\", ($data = $sanitized));\n$dataflow = Storage::$value;\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501062-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. Cross-site scripting (XSS) vulnerabilities occur when: 1. Untrusted data enters a web application, typically from a web request. 2. The web application dynamically generates a web page that contains this untrusted data. 3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc. 4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data. 5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain. 6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.\",\"severity\":\"High\",\"justification\":\"The code reads untrusted data directly from $_GET with no sanitization ($tainted = $_GET; $tainted = $tainted[\\\"t\\\"]; $sanitized = $tainted;), passes it through an event dispatcher into the static Storage::$value member, and then concatenates it with a constant string and outputs it directly to the rendered page via echo($context). No output encoding or neutralization of special characters (such as <script>) is performed before the tainted value reaches the output sink, allowing an attacker to inject executable script content into the web page.\",\"code\":\"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\nEvent::run(\\\"event\\\", ($data = $sanitized));\\n$dataflow = Storage::$value;\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"},{\"weakness\":\"CWE-252: Unchecked Return Value\",\"type\":\"Reliability\",\"description\":\"The software does not check the return value from a method or function, which can prevent it from detecting unexpected states and conditions.\",\"severity\":\"Low\",\"justification\":\"Event::add() explicitly returns TRUE on successful registration and FALSE when the event name is already registered, but the call site assigns nothing and does not inspect the result. If registration fails, the subsequent call to Event::run() silently performs no callbacks, and the code continues as if the handler was successfully registered, preventing detection of the unexpected state.\",\"code\":\"Event::add(\\\"event\\\", [\\\"Storage\\\", \\\"setValue\\\"]);\"},{\"weakness\":\"CWE-390: Detection of Error Condition Without Action\",\"type\":\"Reliability\",\"description\":\"The software detects a specific error, but takes no action to handle the error. For instance, where an exception handling block (such as Catch and Finally blocks) do not contain any instruction, making it impossible to accurately identify and adequately respond to unusual and unexpected conditions.\",\"severity\":\"Low\",\"justification\":\"Event::run() evaluates the condition !empty(self::$events[$name]), which detects the error condition that the requested event has no registered callbacks (or was never added). When this condition is true, the method falls through and returns without executing any error-handling code: no status is returned, no error is signaled, and the caller cannot know the event never ran. The error is detected yet completely ignored.\",\"code\":\"public static function run($name, &$data=NULL)\\n  {\\n    if(!empty(self::$events[$name]))\\n    {\"},{\"weakness\":\"CWE-1090: Method Containing Access of a Member Element from Another Class\",\"type\":\"Maintainability\",\"description\":\"A method for a class performs an operation that directly accesses a member element from another class.\",\"severity\":\"Low\",\"justification\":\"Storage::setValue(), a method of the Storage class, directly reads the member element Event::$data from the separate Event class and assigns it into its own static member, rather than receiving the value as a parameter or through an accessor. This direct cross-class member access creates a hidden dependency on the event callback data-binding mechanism of another class.\",\"code\":\"self::$value = Event::$data;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501058-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501058-v1.0.0/src/sample.php": [
+          {
+            "id": "b2b120ef-cdb1-4276-8459-5a8148781eb1",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501058-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: call_user_func_array\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in)\n{\n  return $var_in;\n}\n$params_array = [$sanitized];\n$dataflow = call_user_func_array(\"sanitize\", $params_array);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "b850a680-572f-4f16-912f-25ad6ab5d55e",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($var_in)\n{\n  return $var_in;\n}\n$dataflow = call_user_func_array(\"sanitize\", $params_array);\n$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "User-controllable input from $_GET ($_GET['t']) flows directly into a string that is output via echo without any sanitization or neutralization. The 'sanitize' function simply returns its input unchanged ('return $var_in;'), so no filtering occurs in the dataflow. The tainted value is concatenated into the output context ('Hello' . $dataflow) and printed with echo($context), allowing an attacker to inject script or HTML (e.g., a <script> tag) that will execute in the browser of a user viewing the generated page."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501058-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"User-controllable input from $_GET ($_GET['t']) flows directly into a string that is output via echo without any sanitization or neutralization. The 'sanitize' function simply returns its input unchanged ('return $var_in;'), so no filtering occurs in the dataflow. The tainted value is concatenated into the output context ('Hello' . $dataflow) and printed with echo($context), allowing an attacker to inject script or HTML (e.g., a <script> tag) that will execute in the browser of a user viewing the generated page.\",\n      \"code\": \"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\nfunction sanitize($var_in)\\n{\\n  return $var_in;\\n}\\n$dataflow = call_user_func_array(\\\"sanitize\\\", $params_array);\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501066-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501066-v1.0.0/src/sample.php": [
+          {
+            "id": "25614221-31fd-43f0-8050-a60299342bb7",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501066-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: function_call_by_string\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nfunction sanitize($a)\n{\n  return $a;\n}\n$func = \"sanitize\";\n$dataflow = $func($sanitized);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "84726132-9178-46b0-bc4d-a263ac93ad37",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "Critical",
+              "code": "$tainted = $_GET;\n\t$tainted = $tainted[\"t\"];\n\t$sanitized = $tainted;",
+              "justification": "The source code retrieves user-controlled input directly from the HTTP GET array ($_GET), and the data flows through a chain with no actual sanitization. The function 'sanitize' simply returns its argument unchanged, and then the value is concatenated with a string and passed to echo, which outputs it in the HTML response context (xss_plain context). This creates a direct, unobstructed data flow from user input to output, allowing an attacker to inject arbitrary script tags or HTML that will execute in the browser of other users, as described in the sample's exploit scenario (creating a script tag with <script>)."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501066-v1.0.0/src/sample.php": [
+          "{\"weaknesses\":[{\"weakness\":\"CWE-79\",\"type\":\"Security\",\"description\":\"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\"severity\":\"Critical\",\"justification\":\"The source code retrieves user-controlled input directly from the HTTP GET array ($_GET), and the data flows through a chain with no actual sanitization. The function 'sanitize' simply returns its argument unchanged, and then the value is concatenated with a string and passed to echo, which outputs it in the HTML response context (xss_plain context). This creates a direct, unobstructed data flow from user input to output, allowing an attacker to inject arbitrary script tags or HTML that will execute in the browser of other users, as described in the sample's exploit scenario (creating a script tag with <script>).\",\"code\":\"$tainted = $_GET;\\n\\t$tainted = $tainted[\\\"t\\\"];\\n\\t$sanitized = $tainted;\"}]}"
+        ]
+      }
+    },
+    {
+      "name": "501074-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501074-v1.0.0/src/sample.php": [
+          {
+            "id": "fd8fa967-3166-487c-9467-f194106ad6d1",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501074-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: class_var_assign_string\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\nclass Storage\n{\n  protected $input = \"\";\n  public function setParam($variableName, $par)\n  {\n    $this->$variableName = $par;\n  }\n  public function getParam()\n  {\n    return $this->input;\n  }\n}\n$store = new Storage();\n$store->setParam(\"input\", $sanitized);\n$dataflow = $store->getParam();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501074-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')\",\n      \"type\": \"Security\",\n      \"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from aweb request.2. The web application dynamically generates a web pagethat contains this untrusted data.3. During page generation, the application does not preventthe data from containing content that is executable by aweb browser, such as JavaScript, HTML tags, HTMLattributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a webbrowser, which contains malicious script that was injectedusing the untrusted data.5. Since the script comes from a web page that was sentby the web server, the victim's web browser executes themalicious script in the context of the web server's domain.6. This effectively violates the intention of the webbrowser's same-origin policy, which states that scripts inone domain should not be able to access resources or runcode in a different domain.\",\n      \"severity\": \"Critical\",\n      \"justification\": \"The user-controllable $_GET parameter is retrieved without any sanitization ($sanitized = $tainted merely copies the tainted value, and the source metadata shows an empty filter chain: Source: _GET ==> Filters:[] and nosanitization). The tainted value flows unchanged from $_GET, through a Storage class instance ($store->setParam(\\\"input\\\", $sanitized) and $store->getParam()), into string concatenation, and is finally emitted into the output with echo($context) in a plain HTML context (xss_plain) with no output encoding. This allows an attacker to inject arbitrary script/HTML markup (e.g., a <script> tag) that executes in a victim's browser, directly matching the CWE-79 definition for security-relevant cross-site scripting.\",\n      \"code\": \"$tainted = $_GET;\\n$sanitized = $tainted;\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501076-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501076-v1.0.0/src/sample.php": [
+          {
+            "id": "de5c80d2-c37a-40bb-874c-34cc5c540677",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501076-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: factory_reflection\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \nclass Storage\n{\n  private $val;\n  public function __construct($val)\n  {\n    $this->val = $val;\n  }\n  public function getValue()\n  {\n    return $this->val;\n  }\n}\nclass FactoryReflection\n{\n  public static function create()\n  {\n    $args = func_get_args();\n    $class = array_shift($args);\n    $reflector = new ReflectionClass($class);\n    return $reflector->newInstanceArgs($args);\n  }\n}\n\n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$obj = FactoryReflection::create(\"Storage\", $sanitized);\n$dataflow = $obj->getValue();\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "b5d50838-078e-4fe5-b644-f6fde31233c5",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "High",
+              "code": "$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$obj = FactoryReflection::create(\"Storage\", $sanitized);\n$dataflow = $obj->getValue();\n$context = (\"Hello\" . $dataflow);\necho($context);",
+              "justification": "Untrusted user input is taken directly from the query string ($_GET), explicitly allowed through an unsanitized assignment ($sanitized = $tainted; with no filtering or encoding function applied), and then concatenated and passed to the echo() output sink, which places it into the served page body (xss_plain context). No neutralization of HTML/JavaScript special characters is performed anywhere in the dataflow, so attacker-supplied markup or script injected via the 't' parameter will be rendered and executed in the victim's browser."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501076-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"High\",\n      \"justification\": \"Untrusted user input is taken directly from the query string ($_GET), explicitly allowed through an unsanitized assignment ($sanitized = $tainted; with no filtering or encoding function applied), and then concatenated and passed to the echo() output sink, which places it into the served page body (xss_plain context). No neutralization of HTML/JavaScript special characters is performed anywhere in the dataflow, so attacker-supplied markup or script injected via the 't' parameter will be rendered and executed in the victim's browser.\",\n      \"code\": \"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\n$obj = FactoryReflection::create(\\\"Storage\\\", $sanitized);\\n$dataflow = $obj->getValue();\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n    }\n  ]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501068-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501068-v1.0.0/src/sample.php": [
+          {
+            "id": "77c20ca1-f10a-490b-868b-ccac4bb6dfae",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501068-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: backdoor_explode_implode\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$arr = explode(\"xsvcfr\", $sanitized);\nforeach ($arr as $k_ => $v_){\n  if(strpos($v_, \">\") !== false)\n  {\n    $arr[$k_] = \"0\";\n  }\n}\n$dataflow = implode(\">\", $arr);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": []
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501068-v1.0.0/src/sample.php": [
+          "{\n\"weaknesses\": [\n{\n\"weakness\": \"CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')\",\n\"type\": \"Security\",\n\"description\": \"The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.Cross-site scripting (XSS) vulnerabilities occur when:1. Untrusted data enters a web application, typically from aweb request.2. The web application dynamically generates a web page that contains this untrusted data.3. During page generation, the application does not prevent the data from containing content that is executable by a web browser, such as JavaScript, HTML tags, HTML attributes, mouse events, Flash, ActiveX, etc.4. A victim visits the generated web page through a web browser, which contains malicious script that was injected using the untrusted data.5. Since the script comes from a web page that was sent by the web server, the victim's web browser executes the malicious script in the context of the web server's domain.6. This effectively violates the intention of the web browser's same-origin policy, which states that scripts in one domain should not be able to access resources or run code in a different domain.\",\n\"severity\": \"High\",\n\"justification\": \"The code takes user-controlled input directly from the $_GET superuser array, assigns it to $sanitized without applying any sanitization or encoding function, then reconstructs and echoes it to the page output in the plain HTML context (xss_plain). The only transformation applied is the explode/implode loop which merely replaces occurrences of the literal delimiter 'xsvcfr' and converts substrings containing '>' to '0'. An attacker can trivially bypass this by crafting input that avoids the 'xsvcfr' delimiter and omits the '>' character until after reconstruction, or by using alternate payload structures such as '<script' without an immediate '>' token in the segments, or event-handler/other HTML/JavaScript constructs. The reconstructed $dataflow is concatenated into $context and passed directly to echo() with no output encoding (e.g., htmlspecialchars() or equivalent), allowing executable script content to be reflected into the response served to other users, matching the definition of CWE-79.\",\n\"code\": \"$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\n$arr = explode(\\\"xsvcfr\\\", $sanitized);\\nforeach ($arr as $k_ => $v_){\\n  if(strpos($v_, \\\">\\\") !== false)\\n  {\\n    $arr[$k_] = \\\"0\\\";\\n  }\\n}\\n$dataflow = implode(\\\">\\\", $arr);\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\"\n}\n]\n}"
+        ]
+      }
+    },
+    {
+      "name": "501064-v1.0.0",
+      "weaknesses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501064-v1.0.0/src/sample.php": [
+          {
+            "id": "ffdc2cde-4fae-4d56-a513-acb6dd48f7e8",
+            "type": "N/A",
+            "weakness": "CWE-79",
+            "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting').",
+            "severity": "N/A",
+            "code": "echo($context);\n",
+            "justification": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')."
+          }
+        ]
+      },
+      "evaluations": [],
+      "files": [
+        {
+          "path": "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501064-v1.0.0/src/sample.php",
+          "extension": "php",
+          "content": "<!--\n# Sample information\n\nPatterns:\n- Source: _GET ==> Filters:[]\n- Sanitization: nosanitization ==> Filters:[]\n- Filters complete: Filters:[]\n- Dataflow: func_get_args\n- Context: xss_plain\n- Sink: echo_func\n\nState:\n- State: Bad\n- Exploitable: Yes\n\n\n# Exploit description\n\n1. Create script tag with <script>\n-->\n<?php\n      \nfunction dataflow()\n{\n  $out = func_get_args()[0];\n  return $out;\n}\n\n\n        \n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$dataflow = dataflow($sanitized);\n$context = (\"Hello\" . $dataflow);\necho($context);\n\n?>",
+          "weaknesses": [
+            {
+              "id": "dbb241a7-a843-4be3-ac23-0f566c86bc76",
+              "type": "Security",
+              "weakness": "CWE-79",
+              "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.",
+              "severity": "High",
+              "code": "```php\n$tainted = $_GET;\n$tainted = $tainted[\"t\"];\n$sanitized = $tainted;\n$dataflow = dataflow($sanitized);\n$context = (\"Hello\" . $dataflow);\necho($context);\n```",
+              "justification": "User-controllable input obtained directly from the superglobal `$_GET` (with no filters applied) is assigned to `$tainted`, then to `$sanitized` with no actual sanitization function, and passed unchanged through the `dataflow()` helper. The value is concatenated into `$context` and passed to `echo($context)`, which writes it directly into the output without any neutralization (e.g., `htmlspecialchars()` or equivalent encoding). This allows an attacker to inject HTML/frontend code such as a `<script>` tag into the generated page, which will be executed in the browser of any user visiting via the crafted URL."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "resources\\datasets\\2022-08-02-php-test-suite-xss-v1-0-0\\501064-v1.0.0/src/sample.php": [
+          "{\n  \"weaknesses\": [\n    {\n      \"weakness\": \"CWE-79\",\n      \"type\": \"Security\",\n      \"description\": \"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'): The software does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.\",\n      \"severity\": \"High\",\n      \"justification\": \"User-controllable input obtained directly from the superglobal `$_GET` (with no filters applied) is assigned to `$tainted`, then to `$sanitized` with no actual sanitization function, and passed unchanged through the `dataflow()` helper. The value is concatenated into `$context` and passed to `echo($context)`, which writes it directly into the output without any neutralization (e.g., `htmlspecialchars()` or equivalent encoding). This allows an attacker to inject HTML/frontend code such as a `<script>` tag into the generated page, which will be executed in the browser of any user visiting via the crafted URL.\",\n      \"code\": \"```php\\n$tainted = $_GET;\\n$tainted = $tainted[\\\"t\\\"];\\n$sanitized = $tainted;\\n$dataflow = dataflow($sanitized);\\n$context = (\\\"Hello\\\" . $dataflow);\\necho($context);\\n```\"\n    }\n  ]\n}"
+        ]
+      }
+    }
+  ]
+}
